@@ -2,6 +2,8 @@
 
 A snake game for one player or a whole class. Play it at https://iqflint.github.io/coil/
 
+**Android app:** download [coil.apk](https://github.com/IQFLINT/coil/releases/latest/download/coil.apk) and open it on the phone to install. It plays in the same classes as the website. The app's Flutter source is in the [`app`](app) folder.
+
 ## Run a class
 
 1. Open the host board on the projector: https://iqflint.github.io/coil/#host
@@ -40,5 +42,6 @@ The teacher's name and pictures are in `index.html` (`BOSS.name`) and the `boss`
 | `manifest.json`, `icon-*.png`, `apple-touch-icon.png` | Let phones add the game to the home screen |
 | `coil-class-qr.png` | A printable QR card for the class round |
 | `boss/` | The teacher's pictures for the boss fight |
+| `app/` | The Android app in Flutter (Dart), with its own [README](app/README.md) |
 
-There is nothing to build.
+The website has nothing to build. To build the app, see `app/README.md`.
