@@ -5,7 +5,7 @@ A snake game for one player or a whole class. Play it at https://iqflint.github.
 ## Run a class
 
 1. Open the host board on the projector: https://iqflint.github.io/coil/#host
-2. Students scan the QR code shown there (also saved as `coil-class-qr.png`) and type a name. The class code is already filled in.
+2. Students scan the QR code shown there (also saved as `coil-class-qr.png`) and type a name. That is all: there is no class code. Without a camera, they open https://iqflint.github.io/coil/ and tap **Class challenge**.
 3. Their names appear in the lobby. Press **Start round**. A five-second countdown starts every phone at the same moment.
 4. Everyone plays the same two minutes. Scores arrive on the host board on their own, and the final ranking shows when time is up.
 5. Press **Next round** to go again, or **Back to lobby**.
@@ -26,7 +26,7 @@ The teacher's name and pictures are in `index.html` (`BOSS.name`) and the `boss`
 
 ## How the live part works
 
-- The page is a static site. The lobby, the shared start and the scores travel through a Supabase Realtime room named after the class code. Nothing is stored on a server.
+- The page is a static site. The lobby, the shared start and the scores travel through one Supabase Realtime room that everyone shares. Nothing is stored on a server.
 - The host board sends the room's state to everyone. Each player sends a name and score to the host only.
 - Players listen over a WebSocket. On networks that block WebSockets the page switches to long-polling over plain HTTPS.
 - If the live server cannot be reached, players can tap **Play on my own**. They get a score and a three-character check code, and the host can type those in under "No internet in the room?".
