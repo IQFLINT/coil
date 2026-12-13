@@ -155,6 +155,38 @@ td.state { color: var(--dim); font-size: 12px; white-space: nowrap; }
   .host .bigcode { font-size: 88px; }
   #h-qr { width: 312px; height: 312px; }
 }
+/* boss fight: the teacher stands above the board and throws quizzes and final exams into it. He cannot be beaten. */
+.teach { position: absolute; left: 0; right: 0; bottom: 100%; height: var(--th, 72px); pointer-events: none; }
+.teach .tname.r { left: auto; right: 4px; }
+.teach .tname { position: absolute; left: 4px; top: 0; font: 400 11px/1 var(--display); color: var(--rasp); letter-spacing: 0.06em; text-transform: uppercase; }
+.teach .who { position: absolute; left: 0; bottom: -2px; width: 0; height: 100%; will-change: transform; }
+.teach .who img { position: absolute; left: 0; bottom: 0; height: 100%; max-width: none; transform: translateX(-50%); filter: drop-shadow(0 3px 0 rgba(0, 0, 0, 0.4)); }
+.teach .say { position: absolute; bottom: 40%; left: calc(var(--th, 72px) * 0.48); white-space: nowrap; font: 400 clamp(13px, 4.2vw, 20px)/1 var(--display); color: var(--night); background: var(--cream); border-radius: 10px; padding: 6px 9px; }
+.teach .say.l { left: auto; right: calc(var(--th, 72px) * 0.48); }
+.teach .say.ex { background: var(--rasp); color: var(--cream); }
+.fly { position: absolute; inset: 0; pointer-events: none; }
+.fly i { position: absolute; left: 0; top: 0; display: grid; place-items: center; background: var(--cream); border-radius: 2px; box-shadow: 0 2px 5px rgba(0, 0, 0, 0.45); font: 700 10px/1 var(--body); font-style: normal; color: #2f7fb8; will-change: transform; }
+.fly i.ex { color: var(--rasp); box-shadow: 0 0 0 1.5px var(--rasp), 0 2px 5px rgba(0, 0, 0, 0.45); }
+.over img.card { width: min(100%, 400px); border-radius: 10px; border: 2px solid var(--board-edge); }
+.over .res { display: flex; align-items: center; justify-content: center; gap: 12px; }
+.over .res > div { display: grid; gap: 6px; }
+.over .res img.pose { height: clamp(76px, 22vw, 120px); flex: none; }
+.over .res img:not([hidden]) + div { text-align: left; }
+.over .res img:not([hidden]) + div h2 { font-size: clamp(22px, 6.6vw, 34px); }
+.over .grade { font: 400 clamp(17px, 5vw, 26px)/1 var(--display); color: var(--saffron); }
+.over .cd.sm { font-size: clamp(64px, 22vw, 110px); }
+.bossbox { display: grid; gap: 10px; justify-items: center; text-align: center; }
+.bossbox img.card { width: 100%; max-width: 720px; border-radius: 12px; border: 2px solid var(--board-edge); }
+.bossbox .fight { display: flex; align-items: center; justify-content: center; gap: 22px; width: 100%; flex-wrap: wrap; }
+.bossbox img.pose { height: clamp(170px, 32vh, 320px); max-width: 100%; object-fit: contain; }
+.bossbox .info { flex: 1; min-width: 240px; display: grid; gap: 10px; text-align: left; }
+.bossbox .nm { font: 400 clamp(18px, 2.4vw, 28px)/1 var(--display); color: var(--rasp); letter-spacing: 0.04em; text-transform: uppercase; }
+.bossbox .hpn { color: var(--dim); font-weight: 500; }
+.bossbox .shout { font: 400 clamp(26px, 4.4vw, 52px)/1 var(--display); color: var(--saffron); min-height: 1em; }
+.lvl { display: inline-flex; align-items: center; gap: 8px; color: var(--dim); font-size: 13px; }
+.lvl select { font: inherit; color: var(--cream); background: var(--night); border: 2px solid var(--board-edge); border-radius: 10px; padding: 8px 10px; }
+.teach[hidden], .bossbox[hidden], .bossbox [hidden], .over img[hidden], .lvl[hidden] { display: none; }
+@media (max-height: 760px) { .app.bossy .legend { display: none; } }
 </style>
 </head>
 <body>
@@ -176,6 +208,11 @@ td.state { color: var(--dim); font-size: 12px; white-space: nowrap; }
   <div class="stage" id="stage">
     <div class="board" id="board">
       <canvas id="cv" aria-label="Game board"></canvas>
+      <div class="teach" id="teach" hidden>
+        <span class="tname" id="t-name"></span>
+        <div class="who" id="t-who"><img id="t-img" alt="The teacher"><span class="say" id="t-say" aria-live="assertive" hidden></span></div>
+      </div>
+      <div class="fly" id="fly" aria-hidden="true"></div>
 
       <div class="over on" id="o-title">
         <h1>Coil</h1>
@@ -210,6 +247,7 @@ td.state { color: var(--dim); font-size: 12px; white-space: nowrap; }
 
       <div class="over" id="o-lobby">
         <p class="flag" id="l-flag"></p>
+        <img class="card" id="l-boss" alt="Boss fight" hidden>
         <h2 id="l-head">Joining</h2>
         <div class="cd" id="l-count" hidden></div>
         <p id="l-text" aria-live="polite"></p>
@@ -221,7 +259,10 @@ td.state { color: var(--dim); font-size: 12px; white-space: nowrap; }
       </div>
 
       <div class="over" id="o-class">
-        <h2>Time!</h2>
+        <div class="res">
+          <img class="pose" id="c-boss" alt="" hidden>
+          <div><h2 id="c-title">Time!</h2><p class="grade" id="c-grade" hidden></p></div>
+        </div>
         <p id="c-name"></p>
         <div class="final" id="c-score">0</div>
         <div id="c-manual">
@@ -288,11 +329,28 @@ td.state { color: var(--dim); font-size: 12px; white-space: nowrap; }
     <div class="live" id="h-live">
       <div class="head"><h2 id="h-phase">Lobby</h2><span class="pill wait" id="h-net">Connecting</span></div>
       <p class="note" id="h-msg" hidden></p>
+      <div class="bossbox" id="h-boss" hidden>
+        <img class="card" id="h-bcard" alt="Boss fight" hidden>
+        <div class="fight" id="h-bfight" hidden>
+          <img class="pose" id="h-bpose" alt="">
+          <div class="info">
+            <div class="shout" id="h-bshout" aria-live="polite"></div>
+            <div class="nm" id="h-bname"></div>
+            <div class="hpn" id="h-bnum"></div>
+          </div>
+        </div>
+      </div>
       <p class="lobbyn" id="h-lobby"><b id="h-n">0</b><span id="h-nlabel">players in the lobby</span></p>
       <div class="count" id="h-count" hidden></div>
       <div class="clock" id="h-clock" hidden></div>
       <div class="row" style="justify-content:flex-start">
         <button type="button" class="big" id="h-start">Start round</button>
+        <button type="button" id="h-bstart">Start boss fight</button>
+        <label class="lvl" id="h-lvlwrap" for="h-lvl">Boss strength
+          <select id="h-lvl"><option value="easy">Easy</option><option value="normal">Normal</option><option value="hard">Hard</option></select>
+        </label>
+        <button type="button" class="big" id="h-quiz" hidden>Pop quiz!</button>
+        <button type="button" class="big" id="h-exam" hidden>Final exam!</button>
         <button type="button" id="h-end" hidden>End round now</button>
         <button type="button" id="h-back" hidden>Back to lobby</button>
         <button type="button" id="h-lcopy" hidden>Copy results</button>
@@ -316,6 +374,7 @@ td.state { color: var(--dim); font-size: 12px; white-space: nowrap; }
         <li>Names appear in the lobby. Press Start round when everyone is in. A five-second countdown starts every phone at the same moment.</li>
         <li>Everyone plays the same two minutes. Scores arrive here on their own, and the final ranking shows when time is up.</li>
       </ol>
+      <p class="note"><b>Boss fight:</b> the teacher stands above every board and throws quiz papers into it, then final exams near the end. Running into a paper costs length and combo and lowers that player's exam grade. He cannot be beaten: the aim is to dodge his papers and top the class. Press Pop quiz! or Final exam! to throw more yourself.</p>
       <p class="note">Keep this tab open and in front while a class is playing. Tap a name in the lobby twice to remove it.</p>
     </div>
     <details>
@@ -421,7 +480,7 @@ td.state { color: var(--dim); font-size: 12px; white-space: nowrap; }
       seed: opt ? opt.seed : null, name: opt ? opt.name : '', code: opt ? opt.code : '', timeLeft: 120,
       snake: [{ x: 5, y: 10 }, { x: 6, y: 10 }, { x: 7, y: 10 }, { x: 8, y: 10 }],
       dir: [1, 0], queue: [], grow: 0, oldTail: null,
-      food: null, bonus: null, power: null, blocks: [],
+      food: null, bonus: null, power: null, blocks: [], papers: [], hits: 0,
       score: 0, eaten: 0, mult: 1, comboT: 0, comboMax: 4.5,
       fx: { ghost: 0, slow: 0, double: 0 },
       step: 135, acc: 0, dead: false, newBest: false
@@ -433,6 +492,7 @@ td.state { color: var(--dim); font-size: 12px; white-space: nowrap; }
     var i;
     for (i = 0; i < S.snake.length; i++) if (S.snake[i].x === x && S.snake[i].y === y) return true;
     for (i = 0; i < S.blocks.length; i++) if (S.blocks[i].x === x && S.blocks[i].y === y) return true;
+    for (i = 0; i < S.papers.length; i++) if (S.papers[i].x === x && S.papers[i].y === y) return true;
     if (S.food && S.food.x === x && S.food.y === y) return true;
     if (S.bonus && S.bonus.x === x && S.bonus.y === y) return true;
     if (S.power && S.power.x === x && S.power.y === y) return true;
@@ -447,6 +507,42 @@ td.state { color: var(--dim); font-size: 12px; white-space: nowrap; }
       return { x: x, y: y };
     }
     return null;
+  }
+  // Boss fight: the teacher throws papers from above the board. Each one flies to a marked square, then blocks
+  // the way for a few seconds. They keep clear of the snake's head and of the lane a snake restarts in.
+  function dropPapers(n, warn, kind) {
+    var h = S.snake[S.snake.length - 1];
+    for (var k = 0; k < n; k++) for (var tries = 0; tries < 60; tries++) {
+      var x = Math.floor(Math.random() * N), y = Math.floor(Math.random() * N);
+      if (occupied(x, y) || Math.abs(x - h.x) + Math.abs(y - h.y) < 5 || (y === 10 && x >= 3 && x <= 12)) continue;
+      var q = { x: x, y: y, warn: warn + k * 0.05, ttl: kind === 'e' ? BOSS.stayE : BOSS.stay, rot: (Math.random() - 0.5) * 0.5, kind: kind };
+      S.papers.push(q); flyPaper(q); break;
+    }
+  }
+  function flyPaper(q) {         // the throw itself: from the teacher's hand, up and over, down onto its square
+    if (reduced || !flyEl.animate || !TH) return;
+    var el = document.createElement('i'), ex = q.kind === 'e', w = cell * (ex ? 0.8 : 0.66), h = cell * (ex ? 0.96 : 0.84);
+    if (ex) el.className = 'ex'; el.textContent = ex ? 'F' : '?';
+    el.style.width = w + 'px'; el.style.height = h + 'px'; el.style.margin = (-h / 2) + 'px 0 0 ' + (-w / 2) + 'px'; el.style.fontSize = Math.round(cell * 0.5) + 'px';
+    var x0 = (L.tx || px / 2) + TH * (ex ? -0.3 : 0.3), y0 = -TH * 0.72, x1 = (q.x + 0.5) * cell, y1 = (q.y + 0.5) * cell, deg = q.rot * 57.3;
+    flyEl.appendChild(el);
+    var a = el.animate([
+      { transform: 'translate(' + x0 + 'px,' + y0 + 'px) rotate(0deg) scale(0.5)', easing: 'ease-out' },
+      { transform: 'translate(' + (x0 + (x1 - x0) * 0.3) + 'px,' + (y0 - Math.min(26, TH * 0.3)) + 'px) rotate(' + (deg - 250) + 'deg) scale(1)', offset: 0.28, easing: 'ease-in' },
+      { transform: 'translate(' + x1 + 'px,' + y1 + 'px) rotate(' + deg + 'deg) scale(1)' }
+    ], { duration: Math.max(200, q.warn * 1000), fill: 'forwards' });
+    a.onfinish = function () { if (el.parentNode) el.parentNode.removeChild(el); };
+  }
+  function papersTick(dt) {
+    for (var i = S.papers.length - 1; i >= 0; i--) {
+      var q = S.papers[i];
+      if (q.warn > 0) {
+        if ((q.warn -= dt) > 0) continue;
+        var hit = false; for (var k = 0; k < S.snake.length; k++) if (S.snake[k].x === q.x && S.snake[k].y === q.y) hit = true;
+        if (hit) S.papers.splice(i, 1);                     // it would land on the snake: this one misses
+        else { burst(q.x, q.y, C.cream, 6, 3); if (i === 0) sfx.block(); }
+      } else if ((q.ttl -= dt) <= 0) S.papers.splice(i, 1);
+    }
   }
   function burst(x, y, color, n, speed) {
     if (reduced) return;
@@ -468,6 +564,7 @@ td.state { color: var(--dim); font-size: 12px; white-space: nowrap; }
     else if (nx < 0 || ny < 0 || nx >= N || ny >= N) return die();
     var i;
     for (i = 0; i < S.blocks.length; i++) if (S.blocks[i].x === nx && S.blocks[i].y === ny) return die();
+    for (i = 0; i < S.papers.length; i++) if (S.papers[i].warn <= 0 && S.papers[i].x === nx && S.papers[i].y === ny) { S.hits = (S.hits || 0) + 1; S.papers.splice(i, 1); burst(nx, ny, C.cream, 10, 5); return die(); }
     if (S.fx.ghost <= 0) for (i = S.grow > 0 ? 0 : 1; i < S.snake.length; i++) if (S.snake[i].x === nx && S.snake[i].y === ny) return die();
 
     S.snake.push({ x: nx, y: ny });
@@ -560,10 +657,11 @@ td.state { color: var(--dim); font-size: 12px; white-space: nowrap; }
   }
 
   // ---------- drawing ----------
-  var cv = $('cv'), ctx = cv.getContext('2d'), boardEl = $('board'), stage = $('stage'), px = 0, cell = 0;
+  var cv = $('cv'), ctx = cv.getContext('2d'), boardEl = $('board'), stage = $('stage'), flyEl = $('fly'), px = 0, cell = 0, TH = 0;   // TH: room kept above the board for the teacher
   function fit() {
-    var s = Math.max(200, Math.floor(Math.min(stage.clientWidth, stage.clientHeight)));
-    boardEl.style.width = boardEl.style.height = s + 'px';
+    TH = $('teach').hidden ? 0 : Math.round(Math.max(54, Math.min(112, stage.clientHeight * 0.19)));
+    var s = Math.max(200, Math.floor(Math.min(stage.clientWidth, stage.clientHeight - TH)));
+    boardEl.style.width = boardEl.style.height = s + 'px'; boardEl.style.marginTop = TH ? TH + 'px' : ''; boardEl.style.setProperty('--th', TH + 'px');
     var dpr = Math.min(window.devicePixelRatio || 1, 2);
     cv.width = cv.height = Math.round(s * dpr); px = s; cell = s / N;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -587,6 +685,21 @@ td.state { color: var(--dim); font-size: 12px; white-space: nowrap; }
     for (i = 0; i < S.blocks.length; i++) {
       rr(S.blocks[i].x * c + 2, S.blocks[i].y * c + 2, c - 4, c - 4, 5); ctx.fillStyle = C['board-edge']; ctx.fill();
       ctx.strokeStyle = 'rgba(255,241,221,0.5)'; ctx.lineWidth = 1.5; ctx.stroke();
+    }
+    // papers thrown by the teacher: a marked square while one is in the air, then the paper itself
+    for (i = 0; i < S.papers.length; i++) {
+      var qp = S.papers[i], ex = qp.kind === 'e';
+      if (qp.warn > 0) {
+        ctx.globalAlpha = reduced ? 0.9 : 0.65 + 0.35 * Math.sin(now * 0.02); ctx.strokeStyle = C.rasp; ctx.lineWidth = ex ? 3 : 2;
+        rr(qp.x * c + 2, qp.y * c + 2, c - 4, c - 4, 4); ctx.fillStyle = 'rgba(240,71,111,0.22)'; ctx.fill(); ctx.stroke(); ctx.globalAlpha = 1; continue;
+      }
+      var pw = c * (ex ? 0.8 : 0.66), ph = c * (ex ? 0.96 : 0.84);
+      ctx.save(); ctx.translate((qp.x + 0.5) * c, (qp.y + 0.5) * c); ctx.rotate(qp.rot); ctx.globalAlpha = qp.ttl < 1.2 ? Math.max(0.25, qp.ttl / 1.2) : 1;
+      rr(-pw / 2, -ph / 2, pw, ph, 2); ctx.fillStyle = C.cream; ctx.fill();
+      if (ex) { ctx.strokeStyle = C.rasp; ctx.lineWidth = 1.5; ctx.stroke(); }
+      ctx.fillStyle = 'rgba(23,11,31,0.35)'; ctx.fillRect(-pw * 0.33, ph * 0.1, pw * 0.66, 1.5); ctx.fillRect(-pw * 0.33, ph * 0.27, pw * 0.42, 1.5);
+      ctx.fillStyle = ex ? C.rasp : '#2f7fb8'; ctx.font = '700 ' + Math.round(c * 0.4) + 'px ' + css.getPropertyValue('--body'); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(ex ? 'F' : '?', 0, -ph * 0.2);
+      ctx.restore();
     }
     // berry
     if (S.food) {
@@ -712,6 +825,7 @@ td.state { color: var(--dim); font-size: 12px; white-space: nowrap; }
     state = 'over'; overT = 0; sfx.bonus();
     $('c-name').textContent = S.name + ', class ' + S.code;
     $('c-score').textContent = S.score.toLocaleString('en-US');
+    bossCard();
     $('c-manual').hidden = live; $('c-live').hidden = !live; $('c-top').hidden = true; $('c-name').hidden = live; $('o-class').classList.toggle('tight', live);
     $('b-class-again').hidden = live; $('b-class-menu').textContent = live ? 'Leave' : 'Menu';
     if (live) { L.fin = { r: L.round, s: S.score }; L.key = ''; $('c-live').textContent = 'Sending your score to the host.'; L.sentAt = Date.now() - 3000 + Math.random() * 2500; }   // sent within 2.5 s, not all at once
@@ -781,7 +895,7 @@ td.state { color: var(--dim); font-size: 12px; white-space: nowrap; }
   });
   document.addEventListener('visibilitychange', function () {
     if (document.hidden) pause(true);
-    else { if (L.net) L.net.wake(); if (HL.net) HL.net.wake(); }
+    else { if (L.net) L.net.wake(); if (HL.net) HL.net.wake(); awake(); }
   });
   window.addEventListener('pagehide', function () { if (L.on && L.net) L.net.send(roomUp(L.code), 'me', { id: L.id, bye: 1 }); });
   window.addEventListener('resize', fit);
@@ -793,6 +907,8 @@ td.state { color: var(--dim); font-size: 12px; white-space: nowrap; }
     var dt = Math.min((now - last) / 1000, 0.1); last = now;
     var running = state === 'play' || state === 'watch' || ((state === 'title' || state === 'lobby') && !reduced);
     if (L.on) liveTick();
+    bossHud(dt);
+    if (state === 'play' && S.papers.length) papersTick(dt);
     if (state === 'play' && S.mode === 'class') { S.timeLeft -= dt; if (S.timeLeft <= 0) { S.timeLeft = 0; finishClass(); } }
     if (running && !S.dead) {
       S.acc += dt * 1000;
@@ -824,6 +940,10 @@ td.state { color: var(--dim); font-size: 12px; white-space: nowrap; }
     key: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InlzdGpreWp1d21zYmp0aHJzcHdnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2NjQzMjcsImV4cCI6MjExMjI0MDMyN30.SL6ARjcXRJ7Sams7FOOGOu51t624eLmRAi7SB6MzJCQ'
   };
   var ROUND = 120, COUNT = 5, GRACE = 4000, MAXP = 60;   // round and countdown in seconds; wait for last scores in ms; most players in a room
+  // Boss fight: the teacher stands above the board and cannot be beaten. He throws quiz papers at set moments of the
+  // round (seconds), final exams near the end, and more whenever the host presses a button. Strength sets how many.
+  var BOSS = { name: 'Asst. Lec Zakariya', lv: { easy: 0, normal: 1, hard: 2 }, quiz: [10, 24, 38, 52, 66, 80], exam: [94, 103, 112], nq: [4, 6, 8], ne: [8, 11, 14],
+    warn: 1.4, stay: 7, stayE: 8, lead: 3000, rest: 8000, restE: 14000, grades: ['A+', 'A', 'B', 'C', 'D', 'F'] };
   function roomDown(code) { return 'coil1-' + code; }
   function roomUp(code) { return 'coil1-' + code + '-h'; }
   function randomId() { var v = ''; for (var i = 0; i < 8; i++) v += ALPHA[Math.floor(Math.random() * 32)]; return v; }
@@ -924,8 +1044,18 @@ td.state { color: var(--dim); font-size: 12px; white-space: nowrap; }
     return net;
   }
 
+  // Keep the screen on while in a class or hosting one, so nobody misses the start.
+  var wake = null;
+  function awake() {
+    var want = (L.on || !!HL.net) && !document.hidden;
+    try {
+      if (want && !wake && navigator.wakeLock) navigator.wakeLock.request('screen').then(function (l) { wake = l; l.addEventListener('release', function () { if (wake === l) wake = null; }); if (!(L.on || HL.net)) awake(); }, function () {});
+      else if (!want && wake) { var w = wake; wake = null; w.release(); }
+    } catch (e) {}
+  }
+
   // ----- the player's side -----
-  var L = { on: false, id: '', name: '', code: '', net: null, st: null, stAt: 0, host: null, off: null, round: 0, fin: null, sentAt: 0, sentS: -1, since: 0, key: '', beeped: 0 };
+  var L = { on: false, id: '', name: '', code: '', net: null, st: null, stAt: 0, host: null, off: null, round: 0, fin: null, sentAt: 0, sentS: -1, since: 0, key: '', beeped: 0, atk: {}, atkShow: 0, atkKind: '', bkey: '', wt: 0, tx: 0 };
   function hostNow() { return Date.now() + (L.off || 0); }
   function liveRound() { return state === 'play' && S.mode === 'class' && !!S.live; }
   function fresh() { return !!L.st && Date.now() - L.stAt < 15000; }
@@ -944,14 +1074,15 @@ td.state { color: var(--dim); font-size: 12px; white-space: nowrap; }
     L.name = name; L.code = code; L.st = null; L.stAt = 0; L.host = null; L.off = null; L.round = 0; L.fin = null; L.since = Date.now(); L.key = '';
     try { sessionStorage.setItem('coil-live', JSON.stringify({ n: name, c: code, t: Date.now() })); } catch (e) {}
     L.net = Net([roomDown(code)], onState, function () { L.key = ''; });
-    sendMe();
+    ['idle-s.webp', 'attack-s.webp', 'taunt-s.webp', 'title-s.jpg'].forEach(function (f) { new Image().src = 'boss/' + f; });   // ready before a boss fight starts
+    sendMe(); awake();
     state = 'lobby'; newGame(mode, true); show('o-lobby'); liveUi();
     if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
   }
   function leaveLive() {
     if (!L.on) return;
     if (L.net) { L.net.send(roomUp(L.code), 'me', { id: L.id, bye: 1 }); L.net.close(); }
-    L.on = false; L.net = null; L.st = null; L.fin = null;
+    L.on = false; L.net = null; L.st = null; L.fin = null; awake();
     try { sessionStorage.removeItem('coil-live'); } catch (e) {}
   }
   function sendMe() {
@@ -976,6 +1107,7 @@ td.state { color: var(--dim); font-size: 12px; white-space: nowrap; }
     state = 'play';
     newGame('class', false, { seed: fnv('coil-class-' + L.code + '-' + L.round), name: L.name, code: L.code });
     S.live = true; S.timeLeft = Math.min(ROUND, left); L.sentS = -1; L.key = '';
+    S.boss = !!(L.st && L.st.b); L.atk = {}; L.atkShow = 0; L.bkey = '';
     beep(880, 0.3, 'triangle', 0.1);
     show(null);
   }
@@ -989,6 +1121,7 @@ td.state { color: var(--dim); font-size: 12px; white-space: nowrap; }
     if (liveRound()) {
       if (s && s.r === L.round) S.timeLeft = Math.min(S.timeLeft, Math.max(0, (s.t0 + s.dur * 1000 - hostNow()) / 1000));   // everyone stops together
       if (ok && (s.r !== L.round || ph === 'lobby')) S.timeLeft = 0;                                                         // the host moved on
+      if (s && s.b && s.r === L.round) bossAttacks(s);
       if (now - L.sentAt > (S.score !== L.sentS ? 4000 : 8000)) sendMe();
       return;
     }
@@ -996,12 +1129,58 @@ td.state { color: var(--dim); font-size: 12px; white-space: nowrap; }
     if (now - L.sentAt > (L.fin && !acked() ? 3000 : 8000)) { sendMe(); if (L.fin) L.sentAt += Math.random() * 1500; }
     liveUi();
   }
+  // ----- boss fight, on a player's phone -----
+  function bossThrows(t0, b) {   // every throw of the round as [time, kind]: 'q' is a quiz, 'e' a final exam
+    var list = [], add = function (k) { return function (T) { if (typeof T === 'number') list.push([T, k]); }; };
+    BOSS.quiz.map(function (x) { return t0 + x * 1000; }).forEach(add('q')); BOSS.exam.map(function (x) { return t0 + x * 1000; }).forEach(add('e'));
+    (Array.isArray(b.a) ? b.a : []).forEach(add('q')); (Array.isArray(b.e) ? b.e : []).forEach(add('e'));
+    return list;
+  }
+  function bossAttacks(s) {      // every phone works out the same throws from the host's clock
+    var n = hostNow(), end = s.t0 + s.dur * 1000, lv = s.b.l === 0 || s.b.l === 2 ? s.b.l : 1;
+    bossThrows(s.t0, s.b).forEach(function (a) {
+      var T = a[0], ex = a[1] === 'e', id = a[1] + T;
+      if (L.atk[id] || !(T <= end - 1000) || n < T - BOSS.warn * 1000) return;
+      L.atk[id] = 1;
+      if (n > T + 1500) return;                             // missed while the page was hidden: no late surprise
+      L.atkShow = Date.now() + 2600; L.atkKind = a[1]; bossHud(0);   // he takes his pose first, so the papers leave his hand
+      dropPapers(ex ? BOSS.ne[lv] : BOSS.nq[lv], Math.max(0.4, (T - n) / 1000), a[1]);
+      if (ex) { beep(147, 0.5, 'sawtooth', 0.09, 73); beep(110, 0.6, 'square', 0.05, 55, 0.12); } else beep(196, 0.25, 'sawtooth', 0.08, 98);
+    });
+  }
+  function bossHud(dt) {         // the teacher above the board: he strolls along the top edge and stands still to throw
+    var on = L.on && liveRound() && !!S.boss, el = $('teach');
+    if (el.hidden === on) {
+      el.hidden = !on; $('app').classList.toggle('bossy', on); L.bkey = ''; L.wt = 0; fit();
+      if (!on) flyEl.textContent = '';
+    }
+    if (!on) return;
+    var atk = Date.now() < L.atkShow, kind = atk ? L.atkKind : '';
+    if (!atk && !reduced) L.wt += dt || 0;
+    L.tx = px * (0.5 + 0.36 * Math.sin(L.wt * 0.6));
+    $('t-who').style.transform = 'translate(' + L.tx.toFixed(1) + 'px,' + (atk || reduced ? 0 : -Math.abs(Math.sin(L.wt * 7)) * 2).toFixed(1) + 'px)';
+    var key = kind + '|' + (L.tx > px / 2);
+    if (key === L.bkey) return; L.bkey = key;
+    $('t-name').textContent = BOSS.name;
+    var src = 'boss/' + (kind === 'e' ? 'taunt' : kind === 'q' ? 'attack' : 'idle') + '-s.webp'; if ($('t-img').getAttribute('src') !== src) $('t-img').src = src;
+    var say = $('t-say'), right = L.tx > px / 2;
+    say.hidden = !atk; say.textContent = kind === 'e' ? 'Final exam!' : 'Pop quiz!'; say.className = 'say' + (kind === 'e' ? ' ex' : '') + (right ? ' l' : '');
+    $('t-name').className = 'tname' + (right ? '' : ' r');      // his name sits on the side he is not standing on
+  }
+  function bossCard() {          // the result card after a boss fight: an exam grade from the papers that hit you
+    var boss = !!S && !!S.boss && S.mode === 'class', hits = boss ? S.hits || 0 : 0, fail = hits >= BOSS.grades.length - 1;
+    $('c-title').textContent = !boss ? 'Time!' : fail ? 'Failed!' : 'Class dismissed!';
+    $('c-boss').hidden = !boss; if (boss) { var src = 'boss/' + (fail ? 'taunt' : 'idle') + '-s.webp'; if ($('c-boss').getAttribute('src') !== src) $('c-boss').src = src; }
+    $('c-grade').hidden = !boss; $('c-grade').textContent = boss ? 'Exam grade ' + BOSS.grades[Math.min(hits, BOSS.grades.length - 1)] : '';
+    return boss ? (hits === 0 ? 'No paper touched you.' : hits === 1 ? 'One paper hit you.' : hits + ' papers hit you.') : '';
+  }
   function liveUi() {
     if (!L.on || liveRound()) return;
     var s = L.st, ph = livePhase(), ok = fresh(), me = myRow(), n = s ? s.ps.length : 0, now = Date.now(), i;
-    var head, text = '', names = '', count = 0, solo = false, top = [];
+    var head, text = '', names = '', count = 0, solo = false, top = [], boss = '';
     var result = !!L.fin && state === 'over';
     if (result) {
+      boss = S.boss ? 'end' : '';
       if (!ok) text = 'Waiting for the host.';
       else if (!acked()) text = 'Sending your score to the host.';
       else {
@@ -1009,13 +1188,13 @@ td.state { color: var(--dim); font-size: 12px; white-space: nowrap; }
         for (i = 0; i < Math.min(3, n); i++) top.push([i + 1, s.ps[i][1], s.ps[i][2], i === me]);
         if (me >= 3) top.push([me + 1, s.ps[me][1], s.ps[me][2], true]);
       }
-    } else if (ok && ph === 'count') { head = 'Get ready'; count = Math.max(1, Math.ceil((s.t0 - hostNow()) / 1000)); }
+    } else if (ok && ph === 'count') { head = 'Get ready'; count = Math.max(1, Math.ceil((s.t0 - hostNow()) / 1000)); if (s.b) boss = 'intro'; }
     else if (!ok) {
       solo = now - Math.max(L.since, L.stAt) > 8000;
       if (L.net && L.net.status === 'live') { head = 'Almost there'; text = 'Waiting for the host to open the host board.'; }
       else { head = 'Joining'; text = solo ? 'This is taking a while. Check your internet, or play on your own.' : 'Connecting to your class.'; }
     }
-    else if (ph === 'lobby' && me < 0) { head = 'Joining'; text = 'Joining the lobby.'; }
+    else if (ph === 'lobby' && me < 0) { head = 'Joining'; text = n >= MAXP ? 'This class is full. It takes ' + MAXP + ' players.' : 'Joining the lobby.'; }
     else if (ph === 'lobby') {
       head = 'You’re in'; text = (n === 1 ? '1 player' : n + ' players') + ' in the lobby. The round starts when the host presses start.';
       names = s.ps.map(function (p) { return p[1]; }).join(' · ');
@@ -1023,10 +1202,11 @@ td.state { color: var(--dim); font-size: 12px; white-space: nowrap; }
     else if (ph === 'play') { head = 'Round in progress'; text = 'You will join the next round.'; }
     else { head = 'You’re in'; text = 'The next round starts when the host is ready.'; }
 
-    var key = [result, head, text, names, count, solo, JSON.stringify(top)].join('|');
+    var key = [result, head, text, names, count, solo, JSON.stringify(top), boss].join('|');
     if (key === L.key) return; L.key = key;
     if (result) {
-      $('c-live').textContent = text; $('c-top').hidden = !top.length; $('c-top').textContent = '';
+      var papers = bossCard();
+      $('c-live').textContent = papers && acked() && ok ? (s.ph === 'done' ? 'You came ' + ordinal(me + 1) + ' of ' + n + '. ' : '') + papers + ' Nobody beats the teacher.' : text; $('c-top').hidden = !top.length; $('c-top').textContent = '';
       top.forEach(function (r) {
         var li = document.createElement('li'), a = document.createElement('span'), b = document.createElement('span');
         if (r[3]) li.className = 'me'; a.textContent = r[0] + '. ' + r[1]; b.textContent = r[2].toLocaleString('en-US');
@@ -1036,7 +1216,9 @@ td.state { color: var(--dim); font-size: 12px; white-space: nowrap; }
       return;
     }
     $('l-flag').textContent = 'Class ' + L.code + ' · ' + L.name;
-    $('l-head').textContent = head; $('l-text').textContent = text; $('l-text').hidden = !text;
+    $('l-head').textContent = head; $('l-head').hidden = boss === 'intro'; $('l-text').textContent = text; $('l-text').hidden = !text;
+    $('l-boss').hidden = boss !== 'intro'; if (boss === 'intro') $('l-boss').src = 'boss/title-s.jpg';
+    $('o-lobby').classList.toggle('tight', boss === 'intro'); $('l-count').classList.toggle('sm', boss === 'intro');
     $('l-names').textContent = names; $('l-names').hidden = !names;
     $('l-count').hidden = !count; $('l-count').textContent = count || '';
     $('b-solo').hidden = !solo;
@@ -1119,8 +1301,8 @@ td.state { color: var(--dim); font-size: 12px; white-space: nowrap; }
     try { navigator.clipboard.writeText(text).then(function () { done('Copied'); }, function () { done('Copy was blocked'); }); } catch (err) { done('Copy was blocked'); }
   });
   // ----- the host's side of a live class -----
-  var HL = { net: null, timer: 0, active: false, yield: '', liveAt: 0, downAt: 0, other: 0, lastSend: 0, bump: false, dirty: false, saved: 0, key: '', armed: '', armT: 0, beeped: 0 };
-  function freshLive() { return { hid: randomId(), hs: 0, r: 0, t0: 0, dur: ROUND, on: 'lobby', P: {}, K: [] }; }
+  var HL = { net: null, timer: 0, active: false, yield: '', liveAt: 0, downAt: 0, other: 0, lastSend: 0, bump: false, dirty: false, saved: 0, key: '', armed: '', armT: 0, beeped: 0, ph: '', atk: false };
+  function freshLive() { return { hid: randomId(), hs: 0, r: 0, t0: 0, dur: ROUND, on: 'lobby', P: {}, K: [], boss: null }; }
   if (!H.live || !H.live.hid || !H.live.P) H.live = freshLive();
   if (H.live.on !== 'lobby' && Date.now() > H.live.t0 + H.live.dur * 1000 + 30 * 60000) { H.live.on = 'lobby'; H.live.P = {}; }   // a round left over from another day
   function hostPhase() {
@@ -1133,12 +1315,15 @@ td.state { color: var(--dim); font-size: 12px; white-space: nowrap; }
     list.sort(function (a, b) { return b.s - a.s || a.j - b.j; });
     return list;
   }
+  function hostBoss() { var v = H.live; return v.boss && v.on !== 'lobby' ? v.boss : null; }   // the boss of the round on screen, if it is a boss fight
   function sendState() {
-    var v = H.live; HL.lastSend = Date.now(); HL.bump = false;
-    HL.net.send(roomDown(H.code), 'st', {
+    var v = H.live, b = hostBoss(); HL.lastSend = Date.now(); HL.bump = false;
+    var m = {
       h: v.hid, hs: v.hs, now: Date.now(), ph: hostPhase(), r: v.r, t0: v.t0, dur: v.dur,
       ps: roster().slice(0, MAXP).map(function (p) { return [p.id, p.n, p.s, p.f]; }), k: v.K.slice(-30)
-    });
+    };
+    if (b) m.b = { l: b.l, a: (b.a || []).slice(-4), e: (b.e || []).slice(-3) };
+    HL.net.send(roomDown(H.code), 'st', m);
   }
   function onHostMsg(topic, ev, p) {
     var v = H.live, now = Date.now();
@@ -1163,9 +1348,10 @@ td.state { color: var(--dim); font-size: 12px; white-space: nowrap; }
     }
     HL.dirty = true;
   }
-  function startHostRound() {
+  function startHostRound(boss) {
     var v = H.live; audio();
     v.r++; v.on = 'round'; v.t0 = Date.now() + COUNT * 1000; v.dur = ROUND;
+    v.boss = boss ? { l: BOSS.lv[H.lvl] == null ? 1 : BOSS.lv[H.lvl], a: [], e: [] } : null;
     Object.keys(v.P).forEach(function (id) { v.P[id].s = 0; v.P[id].f = 0; v.P[id].r = v.r; });
     saveH(); if (HL.active) sendState(); hostTick();
   }
@@ -1174,7 +1360,9 @@ td.state { color: var(--dim); font-size: 12px; white-space: nowrap; }
     var v = H.live, now = Date.now(), ph = hostPhase(), live = HL.net.status === 'live';
     if (HL.yield && now - HL.other > 12000) { HL.yield = ''; HL.liveAt = now; }           // the other host board went away
     if (!HL.active && !HL.yield && live && now - HL.liveAt > 2500) { HL.active = true; if (!v.hs) v.hs = now; HL.bump = true; saveH(); }
-    if (HL.active && (now - HL.lastSend >= (ph === 'count' ? 1000 : ph === 'play' ? 4000 : 5000) || (HL.bump && now - HL.lastSend >= 1500))) sendState();
+    var b = hostBoss();
+    if (ph !== HL.ph) { HL.ph = ph; HL.bump = true; }      // tell everyone soon, so the final ranking reaches the phones right after time is up
+    if (HL.active && (now - HL.lastSend >= (ph === 'count' ? 1000 : ph === 'play' ? (b ? 3000 : 4000) : 5000) || (HL.bump && now - HL.lastSend >= 1500))) sendState();
     if (ph === 'lobby' && live && now - HL.liveAt > 20000) Object.keys(v.P).forEach(function (id) { if (now - (v.P[id].seen || 0) > 20000) { delete v.P[id]; HL.dirty = true; } });
     if (HL.dirty && now - HL.saved > 2000) { HL.dirty = false; HL.saved = now; saveH(); }
     renderLive();
@@ -1185,15 +1373,34 @@ td.state { color: var(--dim); font-size: 12px; white-space: nowrap; }
     var net = live ? 'ok' : now - HL.downAt > 10000 ? 'bad' : 'wait';
     var count = ph === 'count' ? Math.max(1, Math.ceil((v.t0 - now) / 1000)) : 0;
     var clock = ph === 'play' ? fmtClock((v.t0 + v.dur * 1000 - now) / 1000) : '';
-    var key = [ph, net, HL.active, HL.yield, count, clock, v.r, HL.armed, JSON.stringify(list)].join('|');
+    var b = hostBoss(), end = v.t0 + v.dur * 1000, playing = !!b && ph === 'play' && now < end, kind = '', nextOk = 0;
+    if (playing) bossThrows(v.t0, b).forEach(function (a) { if (now >= a[0] - BOSS.warn * 1000 && now < a[0] + 1800 && a[0] <= end - 1000 && kind !== 'e') kind = a[1]; });
+    if (playing) { (b.a || []).forEach(function (T) { nextOk = Math.max(nextOk, T - BOSS.lead + BOSS.rest); }); (b.e || []).forEach(function (T) { nextOk = Math.max(nextOk, T - BOSS.lead + BOSS.restE); }); }
+    var rest = Math.max(0, Math.ceil((nextOk - now) / 1000));
+    var key = [ph, net, HL.active, HL.yield, count, clock, v.r, HL.armed, JSON.stringify(list), b ? [kind, rest, playing].join() : ''].join('|');
     if (key === HL.key) return; HL.key = key;
+
+    $('h-boss').hidden = !b;
+    if (b) {
+      var intro = ph === 'count', over = ph === 'done';
+      $('h-bcard').hidden = !intro; if (intro && !$('h-bcard').getAttribute('src')) $('h-bcard').src = 'boss/title.jpg';
+      $('h-bfight').hidden = intro;
+      var pose = 'boss/' + (over || kind === 'e' ? 'taunt' : kind === 'q' ? 'attack' : 'idle') + '.webp'; if ($('h-bpose').getAttribute('src') !== pose) $('h-bpose').src = pose;
+      $('h-bshout').textContent = over ? 'The teacher wins again!' : kind === 'e' ? 'Final exam!' : kind === 'q' ? 'Pop quiz!' : '';
+      $('h-bname').textContent = 'Boss: ' + BOSS.name;
+      $('h-bnum').textContent = !over ? 'He cannot be beaten. Dodge his papers and top the class.'
+        : 'Nobody beats him.' + (list.length && list[0].s > 0 ? ' Top of the class: ' + list[0].n + ' with ' + list[0].s.toLocaleString('en-US') + '.' : '');
+      if (kind && kind !== HL.atk) beep(kind === 'e' ? 147 : 196, kind === 'e' ? 0.5 : 0.3, 'sawtooth', 0.09, kind === 'e' ? 73 : 98);
+    }
+    HL.atk = kind;
 
     $('h-net').className = 'pill ' + net; $('h-net').textContent = net === 'ok' ? 'Live' : net === 'bad' ? 'Offline' : 'Connecting';
     var msg = HL.yield === 'other' ? 'This class code is already being hosted on another device.'
       : HL.yield === 'taken' ? 'Another device took over hosting this class.'
       : net === 'bad' ? 'Can’t reach the live server. Check this device’s internet connection. Players can still tap “Play on my own”, and you can add their scores by hand below.' : '';
     $('h-msg').textContent = msg; $('h-msg').hidden = !msg;
-    $('h-phase').textContent = ph === 'lobby' ? 'Lobby' : ph === 'count' ? 'Round ' + v.r + ' starts in' : ph === 'play' ? 'Round ' + v.r : 'Round ' + v.r + ' results';
+    $('h-phase').textContent = ph === 'lobby' ? 'Lobby' : b ? (ph === 'count' ? 'Boss fight starts in' : ph === 'play' ? 'Boss fight' : 'Boss fight results')
+      : ph === 'count' ? 'Round ' + v.r + ' starts in' : ph === 'play' ? 'Round ' + v.r : 'Round ' + v.r + ' results';
 
     $('h-lobby').hidden = ph !== 'lobby'; $('h-n').textContent = list.length; $('h-nlabel').textContent = (list.length === 1 ? 'player' : 'players') + ' in the lobby';
     var names = $('h-names'); names.hidden = ph !== 'lobby' && ph !== 'count'; names.textContent = '';
@@ -1224,6 +1431,9 @@ td.state { color: var(--dim); font-size: 12px; white-space: nowrap; }
 
     var start = $('h-start'); start.hidden = (ph !== 'lobby' && ph !== 'done') || !!HL.yield;
     start.textContent = ph === 'done' ? 'Next round' : 'Start round'; start.disabled = !HL.active || !list.length;
+    $('h-bstart').hidden = $('h-lvlwrap').hidden = start.hidden; $('h-bstart').disabled = start.disabled; $('h-bstart').textContent = ph === 'done' ? 'Boss fight' : 'Start boss fight';
+    $('h-quiz').hidden = $('h-exam').hidden = !playing || !!HL.yield; $('h-quiz').disabled = $('h-exam').disabled = rest > 0;
+    $('h-quiz').textContent = 'Pop quiz!' + (rest > 0 ? ' (' + rest + ')' : ''); $('h-exam').textContent = 'Final exam!' + (rest > 0 ? ' (' + rest + ')' : '');
     $('h-end').hidden = ph !== 'play' || !!HL.yield; $('h-back').hidden = ph !== 'done' || !!HL.yield; $('h-lcopy').hidden = ph !== 'done';
     $('h-take').hidden = !HL.yield;
   }
@@ -1235,15 +1445,28 @@ td.state { color: var(--dim); font-size: 12px; white-space: nowrap; }
       HL.liveAt = Date.now();
       if (!HL.active) HL.net.send(roomDown(H.code), 'hq', { h: H.live.hid });        // is anyone already hosting this room?
     });
-    HL.timer = setInterval(hostTick, 250); hostTick();
+    HL.timer = setInterval(hostTick, 250); hostTick(); awake();
   }
-  function closeHost() { if (!HL.net) return; clearInterval(HL.timer); HL.net.close(); HL.net = null; saveH(); }
-  $('h-start').addEventListener('click', startHostRound);
+  function closeHost() { if (!HL.net) return; clearInterval(HL.timer); HL.net.close(); HL.net = null; saveH(); awake(); }
+  $('h-start').addEventListener('click', function () { startHostRound(false); });
+  $('h-bstart').addEventListener('click', function () { startHostRound(true); });
+  $('h-lvl').value = BOSS.lv[H.lvl] != null ? H.lvl : (H.lvl = 'normal');
+  $('h-lvl').addEventListener('change', function () { H.lvl = $('h-lvl').value; saveH(); });
+  function hostThrow(kind) {     // the host makes the teacher throw at everyone, three seconds from now
+    var b = hostBoss(), v = H.live, now = Date.now(), next = 0; if (!b || hostPhase() !== 'play' || now >= v.t0 + v.dur * 1000) return;
+    b.a = b.a || []; b.e = b.e || [];
+    b.a.forEach(function (T) { next = Math.max(next, T - BOSS.lead + BOSS.rest); }); b.e.forEach(function (T) { next = Math.max(next, T - BOSS.lead + BOSS.restE); });
+    if (now < next) return;
+    var list = kind === 'e' ? b.e : b.a; list.push(now + BOSS.lead); if (list.length > 8) list.shift();
+    saveH(); if (HL.active) sendState(); hostTick();
+  }
+  $('h-quiz').addEventListener('click', function () { hostThrow('q'); });
+  $('h-exam').addEventListener('click', function () { hostThrow('e'); });
   $('h-end').addEventListener('click', function () { var v = H.live; v.t0 = Date.now() - v.dur * 1000; saveH(); if (HL.active) sendState(); hostTick(); });
   $('h-back').addEventListener('click', function () { H.live.on = 'lobby'; saveH(); if (HL.active) sendState(); hostTick(); });
   $('h-take').addEventListener('click', function () { HL.yield = ''; HL.active = true; H.live.hs = Date.now(); saveH(); sendState(); hostTick(); });
   $('h-lcopy').addEventListener('click', function () {
-    var b = $('h-lcopy'), text = 'Coil class ' + H.code + ', round ' + H.live.r + '\n' + roster().map(function (p, i) { return (i + 1) + '. ' + p.n + ': ' + p.s; }).join('\n');
+    var b = $('h-lcopy'), bb = hostBoss(), text = 'Coil class ' + H.code + ', round ' + H.live.r + (bb ? ' (boss fight)' : '') + '\n' + roster().map(function (p, i) { return (i + 1) + '. ' + p.n + ': ' + p.s; }).join('\n');
     var done = function (m) { b.textContent = m; setTimeout(function () { b.textContent = 'Copy results'; }, 1800); };
     try { navigator.clipboard.writeText(text).then(function () { done('Copied'); }, function () { done('Copy was blocked'); }); } catch (err) { done('Copy was blocked'); }
   });
@@ -1262,7 +1485,7 @@ td.state { color: var(--dim); font-size: 12px; white-space: nowrap; }
     fit();
     $('b-sound').setAttribute('aria-pressed', soundOn);
     setMode(mode);
-    if (saved && saved.S && saved.S.snake && !saved.S.dead) { S = saved.S; mode = S.mode; setMode(mode); S.ai = false; state = 'paused'; show('o-pause'); }
+    if (saved && saved.S && saved.S.snake && !saved.S.dead) { S = saved.S; S.papers = S.papers || []; mode = S.mode; setMode(mode); S.ai = false; state = 'paused'; show('o-pause'); }
     else toTitle();
     route();
     try {                          // a reload in the middle of a class goes straight back into the lobby

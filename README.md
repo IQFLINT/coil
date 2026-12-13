@@ -12,6 +12,18 @@ A snake game for one player or a whole class. Play it at https://iqflint.github.
 
 Keep the host board tab open and in front while a class is playing. Tap a name in the lobby twice to remove it. A room holds up to 60 players.
 
+## Boss fight
+
+Press **Start boss fight** instead of Start round. The teacher stands above every board, walks along its top edge and throws papers into it.
+
+- **Quizzes** come every 14 seconds or so, and **final exams** (more papers, and they stay longer) in the last 25 seconds. A marked square shows where each paper will land.
+- Running into a paper costs length and combo, like any crash, and lowers that player's exam grade: no hits is an A+, five or more is an F.
+- The teacher cannot be beaten. The ranking is by score as usual, and every player also sees their exam grade.
+- While the fight is on, the host board has **Pop quiz!** and **Final exam!** buttons that make him throw at everyone three seconds later.
+- **Boss strength** (Easy, Normal, Hard) sets how many papers he throws.
+
+The teacher's name and pictures are in `index.html` (`BOSS.name`) and the `boss` folder.
+
 ## How the live part works
 
 - The page is a static site. The lobby, the shared start and the scores travel through a Supabase Realtime room named after the class code. Nothing is stored on a server.
@@ -27,5 +39,6 @@ Keep the host board tab open and in front while a class is playing. Tap a name i
 | `qrcode.js` | Draws the QR code (qrcode-generator 1.4.4, MIT licence) |
 | `manifest.json`, `icon-*.png`, `apple-touch-icon.png` | Let phones add the game to the home screen |
 | `coil-class-qr.png` | A printable QR card for the class round |
+| `boss/` | The teacher's pictures for the boss fight |
 
 There is nothing to build.
