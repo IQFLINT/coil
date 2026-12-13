@@ -4,8 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Coil</title>
-<meta name="claude:search" content="Coil is a snake game with a smooth ribbon snake on a plum board. Steer with arrow keys, WASD or swipes to eat berries, chain a combo multiplier and grab power-ups such as ghost, slow, trim and double points. It has three modes, walls, wrap and gauntlet, saves a best score for each, and an AI plays it on the title screen. A class challenge gives everyone the same two-minute round from a shared code that players join by scanning a QR code, and a host board ranks the scores people report. An arcade game in the classic snake genre.">
-<meta name="description" content="Coil is a snake game for one player or a whole class. Eat, grow, chain a combo, and compare scores in a two-minute class challenge.">
+<meta name="description" content="Coil is a snake game for one player or a whole class. Eat, grow, chain a combo, and play a two-minute class challenge together from a live lobby.">
 <meta name="theme-color" content="#170b1f">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -53,8 +52,11 @@ body { background: var(--night); color: var(--cream); font: 600 14px/1.4 var(--b
 .stage { flex: 1; min-height: 0; display: grid; place-items: center; }
 .board { position: relative; touch-action: none; }
 canvas { display: block; width: 100%; height: 100%; border-radius: 14px; }
-.over { position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 20px; text-align: center; border-radius: 14px; background: rgba(23, 11, 31, 0.74); }
+.over { position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: flex-start; gap: 12px; padding: 20px; text-align: center; border-radius: 14px; background: rgba(23, 11, 31, 0.74); }
 .over.on { display: flex; }
+.over > :first-child { margin-top: auto; }   /* centred when it fits, scrollable from the top when it does not */
+.over > :last-child { margin-bottom: auto; }
+.over.tight { gap: 8px; padding: 12px 20px; }
 .over h1 { font: 400 clamp(52px, 17vw, 104px)/0.85 var(--display); margin: 0; color: var(--saffron); letter-spacing: 0.01em; }
 .over h2 { font: 400 clamp(30px, 9vw, 48px)/0.95 var(--display); margin: 0; }
 .over p { margin: 0; max-width: 34ch; color: var(--cream); text-wrap: balance; }
@@ -113,14 +115,46 @@ td.score { font: 400 18px var(--display); }
 .empty { color: var(--dim); margin: 0; font-weight: 500; }
 button.x { padding: 6px 10px; font-size: 11px; }
 #h-qr { width: 220px; height: 220px; border-radius: 12px; background: var(--cream); }
-.hostctl { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; align-items: end; margin-top: -10px; }
-@media (max-width: 560px) { .hostctl { grid-template-columns: 1fr 1fr; } .hostctl label { grid-column: 1 / -1; } }
+.hostctl { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: end; margin-top: -10px; }
+@media (max-width: 560px) { .hostctl { grid-template-columns: 1fr; } }
 .dpad { display: grid; grid-template-columns: repeat(3, 72px); grid-template-rows: 50px 50px; gap: 6px; justify-content: center; }
 .dpad button { border-radius: 14px; padding: 0; font-size: 18px; letter-spacing: 0; touch-action: manipulation; -webkit-user-select: none; user-select: none; }
 .dpad button:active { background: var(--cream); color: var(--night); border-color: var(--cream); }
 .dpad .up { grid-column: 2; grid-row: 1; }
 .dpad button:not(.up) { grid-row: 2; }
 @media (pointer: fine) and (min-width: 701px) { .dpad { display: none; } }
+[hidden] { display: none !important; }
+/* Live class: the lobby and countdown a player sees, and the host's live panel. */
+.over .cd { font: 400 clamp(110px, 40vw, 200px)/0.85 var(--display); color: var(--saffron); font-variant-numeric: tabular-nums; }
+.over .who { color: var(--dim); font-size: 12.5px; max-width: 40ch; max-height: 5.6em; overflow: hidden; }
+.over ol.top { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; width: 100%; max-width: 260px; font-variant-numeric: tabular-nums; }
+.over ol.top li { display: flex; justify-content: space-between; gap: 12px; padding: 3px 10px; border-radius: 8px; }
+.over ol.top li.me { background: rgba(124, 242, 200, 0.16); color: var(--mint); }
+.pill.wait { color: var(--saffron); border: 1.5px solid var(--saffron); }
+.live { background: var(--board); border: 2px solid var(--board-edge); border-radius: 18px; padding: 18px 22px 20px; display: flex; flex-direction: column; gap: 14px; }
+.live .head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.live .head h2 { margin: 0; }
+.live .note { margin: 0; }
+.live .lobbyn { margin: 0; font-weight: 500; }
+.live .lobbyn b { font: 400 clamp(40px, 9vw, 64px)/0.9 var(--display); color: var(--mint); margin-right: 10px; font-variant-numeric: tabular-nums; }
+.live .count { font: 400 clamp(110px, 26vw, 220px)/0.9 var(--display); color: var(--saffron); text-align: center; font-variant-numeric: tabular-nums; }
+.live .clock { font: 400 clamp(48px, 11vw, 96px)/0.9 var(--display); color: var(--mint); font-variant-numeric: tabular-nums; }
+.names { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; margin: 0; padding: 0; }
+.names button { text-transform: none; letter-spacing: 0; font-size: 14px; padding: 7px 12px; background: var(--night); }
+.names button[data-armed] { border-color: var(--rasp); color: var(--rasp); }
+tr.fin td.state { color: var(--mint); }
+td.state { color: var(--dim); font-size: 12px; white-space: nowrap; }
+.host details summary { cursor: pointer; font: 400 18px/1.2 var(--display); }
+.host details[open] summary { margin-bottom: 14px; }
+.host details > div { display: flex; flex-direction: column; gap: 20px; }
+@media (min-width: 980px) {
+  .host .wrap { max-width: 1180px; display: grid; grid-template-columns: 360px 1fr; align-items: start; }
+  .host .wrap > * { grid-column: 1 / -1; }
+  .host .wrap > .codebox { grid-column: 1; flex-direction: column; align-items: flex-start; }
+  .host .wrap > .live { grid-column: 2; min-height: 100%; }
+  .host .bigcode { font-size: 88px; }
+  #h-qr { width: 312px; height: 312px; }
+}
 </style>
 </head>
 <body>
@@ -162,25 +196,41 @@ button.x { padding: 6px 10px; font-size: 11px; }
 
       <form class="over" id="o-join">
         <h2>Class challenge</h2>
-        <p>Two minutes on the clock. Everyone on the same code starts from the same board. A crash costs your length and combo, never your score.</p>
+        <p>Join your class. Everyone waits in the lobby, then plays the same two minutes together. A crash costs your length and combo, never your score.</p>
         <div class="join">
           <label class="f" for="j-name">Your name<input type="text" id="j-name" maxlength="16" autocomplete="off" required></label>
           <label class="f" for="j-code">Class code<input type="text" id="j-code" class="code-in" maxlength="4" autocomplete="off" autocapitalize="characters" required></label>
         </div>
         <div class="row">
-          <button type="submit" class="big" id="b-join">Start</button>
+          <button type="submit" class="big" id="b-join">Join</button>
           <button type="button" id="b-join-back">Back</button>
         </div>
         <a class="link" href="#host">Running the class? Open the host board</a>
       </form>
 
+      <div class="over" id="o-lobby">
+        <p class="flag" id="l-flag"></p>
+        <h2 id="l-head">Joining</h2>
+        <div class="cd" id="l-count" hidden></div>
+        <p id="l-text" aria-live="polite"></p>
+        <p class="who" id="l-names"></p>
+        <div class="row">
+          <button type="button" id="b-solo" hidden>Play on my own</button>
+          <button type="button" id="b-leave">Leave</button>
+        </div>
+      </div>
+
       <div class="over" id="o-class">
         <h2>Time!</h2>
         <p id="c-name"></p>
         <div class="final" id="c-score">0</div>
-        <p class="small">Check code</p>
-        <div class="check" id="c-check"></div>
-        <p class="small">Give your host your score and check code.</p>
+        <div id="c-manual">
+          <p class="small">Check code</p>
+          <div class="check" id="c-check"></div>
+          <p class="small">Give your host your score and check code.</p>
+        </div>
+        <p id="c-live" aria-live="polite" hidden></p>
+        <ol class="top" id="c-top" hidden></ol>
         <div class="row">
           <button type="button" class="big" id="b-class-again">Go again</button>
           <button type="button" id="b-class-menu">Menu</button>
@@ -235,21 +285,43 @@ button.x { padding: 6px 10px; font-size: 11px; }
       <div><small>Scan to play, or type this class code</small><div class="bigcode" id="h-code">COIL</div></div>
       <canvas id="h-qr" width="440" height="440" aria-label="QR code that opens the game with the class code filled in"></canvas>
     </div>
+    <div class="live" id="h-live">
+      <div class="head"><h2 id="h-phase">Lobby</h2><span class="pill wait" id="h-net">Connecting</span></div>
+      <p class="note" id="h-msg" hidden></p>
+      <p class="lobbyn" id="h-lobby"><b id="h-n">0</b><span id="h-nlabel">players in the lobby</span></p>
+      <div class="count" id="h-count" hidden></div>
+      <div class="clock" id="h-clock" hidden></div>
+      <div class="row" style="justify-content:flex-start">
+        <button type="button" class="big" id="h-start">Start round</button>
+        <button type="button" id="h-end" hidden>End round now</button>
+        <button type="button" id="h-back" hidden>Back to lobby</button>
+        <button type="button" id="h-lcopy" hidden>Copy results</button>
+        <button type="button" id="h-take" hidden>Host here instead</button>
+      </div>
+      <ul class="names" id="h-names" aria-label="Players in the lobby. Tap a name twice to remove it."></ul>
+      <div class="tablewrap"><table id="h-ltable" hidden>
+        <thead><tr><th>#</th><th>Name</th><th class="num">Score</th><th></th></tr></thead>
+        <tbody id="h-lrows"></tbody>
+      </table></div>
+    </div>
     <div class="hostctl">
       <label class="f" for="h-link">Link the QR code opens<input type="text" id="h-link" inputmode="url" autocomplete="off" spellcheck="false"></label>
-      <button type="button" id="h-clear">Clear results</button>
       <button type="button" id="h-new">Change code</button>
     </div>
-    <p class="note" style="margin-top:-14px">The room is always ready: the code and QR stay the same until you change the code, so you can print or share the QR ahead of time. If your share link differs from the one above, paste it in and the QR updates.</p>
+    <p class="note" style="margin-top:-14px">The room is always ready: the code and QR stay the same until you change the code, so you can print or share the QR ahead of time.</p>
     <div>
       <h2>How a round works</h2>
       <ol>
-        <li>Put this screen on the projector. Everyone scans the QR code.</li>
-        <li>The class code is already filled in. Each player types a name and starts when you say go.</li>
-        <li>After two minutes each player sees a score and a three-character check code. Type them in below.</li>
+        <li>Put this screen on the projector. Everyone scans the QR code and types a name.</li>
+        <li>Names appear in the lobby. Press Start round when everyone is in. A five-second countdown starts every phone at the same moment.</li>
+        <li>Everyone plays the same two minutes. Scores arrive here on their own, and the final ranking shows when time is up.</li>
       </ol>
-      <p class="note">The check code is worked out from the name, score and class code, so a mistyped or made-up score shows as not matching. Scores that match rank above those that don't. Results stay on this device only.</p>
+      <p class="note">Keep this tab open and in front while a class is playing. Tap a name in the lobby twice to remove it.</p>
     </div>
+    <details>
+    <summary>No internet in the room? Add scores by hand</summary>
+    <div>
+    <p class="note" style="margin:0">Players who cannot reach the lobby can tap "Play on my own". They get a score and a three-character check code to give you. The check code is worked out from the name, score and class code, so a mistyped or made-up score shows as not matching.</p>
     <div>
       <h2>Add a result</h2>
       <form class="addrow" id="h-form" autocomplete="off">
@@ -260,13 +332,15 @@ button.x { padding: 6px 10px; font-size: 11px; }
       </form>
     </div>
     <div>
-      <div class="top"><h2>Leaderboard</h2><button type="button" class="x" id="h-copy">Copy results</button></div>
+      <div class="top"><h2>Scores added by hand</h2><div class="row"><button type="button" class="x" id="h-clear">Clear</button><button type="button" class="x" id="h-copy">Copy results</button></div></div>
       <p class="empty" id="h-empty">No results yet. The first score you add appears here.</p>
       <div class="tablewrap"><table id="h-table" hidden>
         <thead><tr><th>#</th><th>Name</th><th class="num">Score</th><th>Check</th><th></th></tr></thead>
         <tbody id="h-rows"></tbody>
       </table></div>
     </div>
+    </div>
+    </details>
   </div>
 </section>
 
@@ -595,7 +669,7 @@ button.x { padding: 6px 10px; font-size: 11px; }
     el.bar.style.width = (S.comboT > 0 ? Math.max(0, S.comboT / S.comboMax) * 100 : 0) + '%';
   }
   function show(id) {
-    ['o-title', 'o-pause', 'o-over', 'o-join', 'o-class'].forEach(function (o) { $(o).classList.toggle('on', o === id); });
+    ['o-title', 'o-pause', 'o-over', 'o-join', 'o-class', 'o-lobby'].forEach(function (o) { $(o).classList.toggle('on', o === id); });
     $('b-pause').setAttribute('aria-pressed', state === 'paused');
   }
   function setMode(m) {
@@ -622,18 +696,26 @@ button.x { padding: 6px 10px; font-size: 11px; }
     $('j-name').value = store.get('coil-name', ''); $('j-code').value = store.get('coil-code', '');
     show('o-join'); ($('j-name').value ? $('j-code') : $('j-name')).focus();
   }
-  function playClass() {
+  function joinClass() {          // the join form: into the live lobby
     var name = cleanName($('j-name').value), code = cleanCode($('j-code').value);
     if (!name || code.length !== 4) { $('j-code').focus(); return; }
     store.set('coil-name', name); store.set('coil-code', code);
+    audio();
+    if (window.fetch) joinLive(name, code); else soloClass(name, code);
+  }
+  function soloClass(name, code) { // a round on your own, with a check code to report by hand
     audio(); state = 'play'; newGame('class', false, { seed: fnv('coil-class-' + code), name: name, code: code }); show(null);
     if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
   }
   function finishClass() {
+    var live = L.on && !!S.live;
     state = 'over'; overT = 0; sfx.bonus();
     $('c-name').textContent = S.name + ', class ' + S.code;
     $('c-score').textContent = S.score.toLocaleString('en-US');
-    $('c-check').textContent = checkCode(S.code, S.name, S.score);
+    $('c-manual').hidden = live; $('c-live').hidden = !live; $('c-top').hidden = true; $('c-name').hidden = live; $('o-class').classList.toggle('tight', live);
+    $('b-class-again').hidden = live; $('b-class-menu').textContent = live ? 'Leave' : 'Menu';
+    if (live) { L.fin = { r: L.round, s: S.score }; L.key = ''; $('c-live').textContent = 'Sending your score to the host.'; L.sentAt = Date.now() - 3000 + Math.random() * 2500; }   // sent within 2.5 s, not all at once
+    else $('c-check').textContent = checkCode(S.code, S.name, S.score);
     show('o-class');
   }
   function canStart() { return state === 'title' || (state === 'over' && overT <= 0 && S.mode !== 'class'); }
@@ -642,6 +724,7 @@ button.x { padding: 6px 10px; font-size: 11px; }
   function turn(d) {
     if (canStart() && !$('o-join').classList.contains('on')) { play(); }
     if (state !== 'play') return;
+    audio();
     if (S.queue.length < 3) S.queue.push(d);
   }
   var KEYS = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0], w: [0, -1], s: [0, 1], a: [-1, 0], d: [1, 0] };
@@ -685,16 +768,22 @@ button.x { padding: 6px 10px; font-size: 11px; }
   $('b-watch').addEventListener('click', watch);
   $('b-class').addEventListener('click', openJoin);
   $('b-join-back').addEventListener('click', toTitle);
-  $('o-join').addEventListener('submit', function (e) { e.preventDefault(); playClass(); });
-  $('b-class-again').addEventListener('click', playClass);
-  $('b-class-menu').addEventListener('click', toTitle);
+  $('o-join').addEventListener('submit', function (e) { e.preventDefault(); joinClass(); });
+  $('b-class-again').addEventListener('click', function () { soloClass(S.name, S.code); });
+  $('b-class-menu').addEventListener('click', function () { leaveLive(); toTitle(); });
+  $('b-leave').addEventListener('click', function () { leaveLive(); toTitle(); });
+  $('b-solo').addEventListener('click', function () { var n = L.name, c = L.code; leaveLive(); soloClass(n, c); });
   $('b-menu').addEventListener('click', toTitle);
   $('b-resume').addEventListener('click', function () { pause(false); });
   $('b-pause').addEventListener('click', function () { pause(state !== 'paused'); });
   $('b-sound').addEventListener('click', function () {
     soundOn = !soundOn; store.set('coil-sound', soundOn ? '1' : '0'); $('b-sound').setAttribute('aria-pressed', soundOn); if (soundOn) audio();
   });
-  document.addEventListener('visibilitychange', function () { if (document.hidden) pause(true); });
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) pause(true);
+    else { if (L.net) L.net.wake(); if (HL.net) HL.net.wake(); }
+  });
+  window.addEventListener('pagehide', function () { if (L.on && L.net) L.net.send(roomUp(L.code), 'me', { id: L.id, bye: 1 }); });
   window.addEventListener('resize', fit);
 
   // ---------- loop ----------
@@ -702,7 +791,8 @@ button.x { padding: 6px 10px; font-size: 11px; }
   var last = 0;
   function frame(now) {
     var dt = Math.min((now - last) / 1000, 0.1); last = now;
-    var running = state === 'play' || state === 'watch' || (state === 'title' && !reduced);
+    var running = state === 'play' || state === 'watch' || ((state === 'title' || state === 'lobby') && !reduced);
+    if (L.on) liveTick();
     if (state === 'play' && S.mode === 'class') { S.timeLeft -= dt; if (S.timeLeft <= 0) { S.timeLeft = 0; finishClass(); } }
     if (running && !S.dead) {
       S.acc += dt * 1000;
@@ -726,11 +816,240 @@ button.x { padding: 6px 10px; font-size: 11px; }
     requestAnimationFrame(frame);
   }
 
-  // ---------- host board: results typed in by whoever runs the class, kept on this device ----------
+  // ---------- live class: a lobby, a shared start and scores that report themselves ----------
+  // Messages travel through a Supabase Realtime room and nothing is stored on a server.
+  // The host sends the room's state to everyone ("st"); each player sends a name and score to the host only ("me").
+  var LIVE = window.COIL_LIVE || {
+    url: 'https://ystjkyjuwmsbjthrspwg.supabase.co/realtime/v1',
+    key: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InlzdGpreWp1d21zYmp0aHJzcHdnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2NjQzMjcsImV4cCI6MjExMjI0MDMyN30.SL6ARjcXRJ7Sams7FOOGOu51t624eLmRAi7SB6MzJCQ'
+  };
+  var ROUND = 120, COUNT = 5, GRACE = 4000, MAXP = 60;   // round and countdown in seconds; wait for last scores in ms; most players in a room
+  function roomDown(code) { return 'coil1-' + code; }
+  function roomUp(code) { return 'coil1-' + code + '-h'; }
+  function randomId() { var v = ''; for (var i = 0; i < 8; i++) v += ALPHA[Math.floor(Math.random() * 32)]; return v; }
+
+  // One connection that listens to rooms. It uses a WebSocket, and falls back to long-polling over
+  // plain HTTPS on networks that block WebSockets. Sending always goes through a small HTTPS request.
+  function Net(topics, onMsg, onStatus) {
+    var net = { status: 'connecting', via: '' };
+    var q = '?apikey=' + encodeURIComponent(LIVE.key) + '&vsn=1.0.0';
+    var ws = null, token = null, gen = 0, closed = false, ref = 0, oks = 0, beat = 0, wait = 0, giveUp = 0, backoff = 300, lastRx = 0;
+    var wsBad = false; try { wsBad = sessionStorage.getItem('coil-poll') === '1'; } catch (e) {}
+    var tryPoll = wsBad || !window.WebSocket;
+    function set(s) { if (net.status !== s) { net.status = s; onStatus(s); } }
+    function joinMsg(t) {
+      var r = String(++ref);
+      return { topic: 'realtime:' + t, event: 'phx_join', payload: { config: { broadcast: { ack: false, self: false }, presence: { key: '' }, postgres_changes: [], private: false } }, ref: r, join_ref: r };
+    }
+    function beatMsg() { return { topic: 'phoenix', event: 'heartbeat', payload: {}, ref: String(++ref) }; }
+    function handle(m) {
+      if (!m || !m.event) return;
+      lastRx = Date.now();
+      var room = String(m.topic).indexOf('realtime:') === 0;
+      if (m.event === 'broadcast' && m.payload) onMsg(String(m.topic).slice(9), m.payload.event, m.payload.payload || {});
+      else if (m.event === 'phx_reply' && room) {
+        if (!m.payload || m.payload.status !== 'ok') return lost();
+        if (++oks >= topics.length) {
+          backoff = 300; clearTimeout(giveUp);
+          if (tryPoll && !wsBad && window.WebSocket) { wsBad = true; try { sessionStorage.setItem('coil-poll', '1'); } catch (e) {} }
+          set('live');
+        }
+      } else if (room && (m.event === 'phx_error' || m.event === 'phx_close')) lost();
+    }
+    function clean() {
+      gen++; clearInterval(beat); clearTimeout(wait); clearTimeout(giveUp); oks = 0; token = null;
+      if (ws) { var w = ws; ws = null; w.onopen = w.onclose = w.onerror = w.onmessage = null; try { w.close(); } catch (e) {} }
+    }
+    function lost() {            // the connection dropped or never came up: try again shortly
+      var wasLive = net.status === 'live';
+      clean(); if (closed) return;
+      if (!wasLive && !wsBad && window.WebSocket) tryPoll = !tryPoll;   // take turns until one of the two ways works
+      set('connecting');
+      wait = setTimeout(open, backoff); backoff = Math.min(8000, backoff * 1.7);
+    }
+    function open() {
+      clean(); if (closed) return;
+      var g = gen; net.via = tryPoll ? 'poll' : 'ws';
+      giveUp = setTimeout(function () { if (g === gen) lost(); }, tryPoll ? 12000 : 4500);
+      if (tryPoll) openPoll(g); else openWs();
+    }
+    function openWs() {
+      var w;
+      try { w = new WebSocket(LIVE.url.replace(/^http/, 'ws') + '/websocket' + q); } catch (e) { wait = setTimeout(lost, 0); return; }
+      ws = w;
+      w.onopen = function () {
+        topics.forEach(function (t) { w.send(JSON.stringify(joinMsg(t))); });
+        beat = setInterval(function () { if (Date.now() - lastRx > 70000) return lost(); try { w.send(JSON.stringify(beatMsg())); } catch (e) {} }, 25000);
+      };
+      w.onmessage = function (e) { var m = null; try { m = JSON.parse(e.data); } catch (err) {} handle(m); };
+      w.onclose = w.onerror = function () { lost(); };
+    }
+    function lpUrl() { return LIVE.url + '/longpoll' + q + (token ? '&token=' + encodeURIComponent(token) : ''); }
+    function lpPost(m) { return fetch(lpUrl(), { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(m) }); }
+    function openPoll(g) {
+      fetch(lpUrl()).then(function (r) { return r.json(); }).then(function (j) {
+        if (g !== gen) return;
+        if (!j || !j.token) throw new Error('refused');
+        token = j.token;
+        return Promise.all(topics.map(function (t) { return lpPost(joinMsg(t)); })).then(function () {
+          if (g !== gen) return;
+          beat = setInterval(function () { lpPost(beatMsg()).catch(function () {}); }, 25000);
+          poll(g);
+        });
+      }).catch(function () { if (g === gen) lost(); });
+    }
+    function poll(g) {
+      var ctl = window.AbortController ? new AbortController() : null, t = setTimeout(function () { if (ctl) ctl.abort(); }, 25000);
+      fetch(lpUrl(), ctl ? { signal: ctl.signal } : {}).then(function (r) { return r.json(); }).then(function (j) {
+        clearTimeout(t); if (g !== gen) return;
+        if (!j || (j.status !== 200 && j.status !== 204)) throw new Error('gone');
+        if (j.token) token = j.token;
+        lastRx = Date.now();
+        (j.messages || []).forEach(function (m) { if (g !== gen) return; var o = null; try { o = typeof m === 'string' ? JSON.parse(m) : m; } catch (e) {} handle(o); });
+        if (g === gen) poll(g);
+      }).catch(function () { clearTimeout(t); if (g === gen) lost(); });
+    }
+    net.send = function (topic, event, payload) {
+      try {
+        return fetch(LIVE.url + '/api/broadcast', { method: 'POST', keepalive: true, headers: { apikey: LIVE.key, 'Content-Type': 'application/json' }, body: JSON.stringify({ messages: [{ topic: topic, event: event, payload: payload }] }) })
+          .then(function (r) { return r.ok; }, function () { return false; });
+      } catch (e) { return Promise.resolve(false); }
+    };
+    net.wake = function () {     // called when the tab comes back to the front
+      if (closed || (net.status === 'live' && Date.now() - lastRx < 30000)) return;
+      backoff = 300; set('connecting'); open();
+    };
+    net.close = function () { closed = true; clean(); net.status = 'off'; };
+    if (window.fetch) open(); else net.status = 'off';
+    return net;
+  }
+
+  // ----- the player's side -----
+  var L = { on: false, id: '', name: '', code: '', net: null, st: null, stAt: 0, host: null, off: null, round: 0, fin: null, sentAt: 0, sentS: -1, since: 0, key: '', beeped: 0 };
+  function hostNow() { return Date.now() + (L.off || 0); }
+  function liveRound() { return state === 'play' && S.mode === 'class' && !!S.live; }
+  function fresh() { return !!L.st && Date.now() - L.stAt < 15000; }
+  function livePhase() {         // where the room is right now, by the host's clock
+    var s = L.st; if (!s) return 'none';
+    if (s.ph === 'lobby') return 'lobby';
+    var n = hostNow(); return n < s.t0 ? 'count' : n < s.t0 + s.dur * 1000 ? 'play' : 'done';
+  }
+  function myRow() { var s = L.st; if (s) for (var i = 0; i < s.ps.length; i++) if (s.ps[i][0] === L.id) return i; return -1; }
+  function acked() { var s = L.st, i = myRow(); return !!L.fin && i >= 0 && s.r === L.fin.r && s.ps[i][3] === 1 && s.ps[i][2] >= L.fin.s; }
+  function ordinal(n) { var v = n % 100, e = ['th', 'st', 'nd', 'rd']; return n + (e[(v - 20) % 10] || e[v] || e[0]); }
+
+  function joinLive(name, code) {
+    leaveLive();
+    L.on = true; L.id = store.get('coil-pid', ''); if (!/^[A-Z0-9]{8}$/.test(L.id)) { L.id = randomId(); store.set('coil-pid', L.id); }
+    L.name = name; L.code = code; L.st = null; L.stAt = 0; L.host = null; L.off = null; L.round = 0; L.fin = null; L.since = Date.now(); L.key = '';
+    try { sessionStorage.setItem('coil-live', JSON.stringify({ n: name, c: code, t: Date.now() })); } catch (e) {}
+    L.net = Net([roomDown(code)], onState, function () { L.key = ''; });
+    sendMe();
+    state = 'lobby'; newGame(mode, true); show('o-lobby'); liveUi();
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  }
+  function leaveLive() {
+    if (!L.on) return;
+    if (L.net) { L.net.send(roomUp(L.code), 'me', { id: L.id, bye: 1 }); L.net.close(); }
+    L.on = false; L.net = null; L.st = null; L.fin = null;
+    try { sessionStorage.removeItem('coil-live'); } catch (e) {}
+  }
+  function sendMe() {
+    if (!L.on || !L.net) return;
+    var playing = liveRound();
+    var m = { id: L.id, n: L.name, r: playing ? L.round : (L.fin ? L.fin.r : 0), s: playing ? S.score : (L.fin ? L.fin.s : 0), f: !playing && L.fin ? 1 : 0 };
+    L.sentAt = Date.now(); L.sentS = m.s;
+    L.net.send(roomUp(L.code), 'me', m);
+  }
+  function onState(topic, ev, p) {
+    if (!L.on || ev !== 'st' || !p || !p.h || !Array.isArray(p.ps)) return;
+    var now = Date.now();
+    // Stay with the host we know unless it has gone quiet or a newer host board has taken over.
+    if (L.host && p.h !== L.host.h && now - L.stAt < 12000 && !(p.hs > L.host.hs)) return;
+    if (!L.host || L.host.h !== p.h) { L.host = { h: p.h, hs: p.hs || 0 }; L.off = null; }
+    var o = p.now - now; L.off = L.off === null ? o : Math.max(L.off, o);   // the quickest message gives the best clock estimate
+    L.st = p; L.stAt = now;
+    if (Array.isArray(p.k) && p.k.indexOf(L.id) >= 0) { leaveLive(); toTitle(); $('mode-note').textContent = 'The host removed you from the class.'; return; }
+    liveTick();
+  }
+  function startRound(left) {
+    state = 'play';
+    newGame('class', false, { seed: fnv('coil-class-' + L.code + '-' + L.round), name: L.name, code: L.code });
+    S.live = true; S.timeLeft = Math.min(ROUND, left); L.sentS = -1; L.key = '';
+    beep(880, 0.3, 'triangle', 0.1);
+    show(null);
+  }
+  function liveTick() {          // runs every frame while in a live class
+    if (!L.on) return;
+    var s = L.st, ph = livePhase(), ok = fresh(), now = Date.now();
+    if (ok && ph === 'play' && L.round !== s.r) {
+      var left = (s.t0 + s.dur * 1000 - hostNow()) / 1000;
+      if (left >= 15) { L.round = s.r; L.fin = null; startRound(left); L.sentAt = now - Math.random() * 4000; return; }   // first report lands at a random moment
+    }
+    if (liveRound()) {
+      if (s && s.r === L.round) S.timeLeft = Math.min(S.timeLeft, Math.max(0, (s.t0 + s.dur * 1000 - hostNow()) / 1000));   // everyone stops together
+      if (ok && (s.r !== L.round || ph === 'lobby')) S.timeLeft = 0;                                                         // the host moved on
+      if (now - L.sentAt > (S.score !== L.sentS ? 4000 : 8000)) sendMe();
+      return;
+    }
+    if (L.fin && ok && (s.r !== L.fin.r || ph === 'lobby')) L.fin = null;
+    if (now - L.sentAt > (L.fin && !acked() ? 3000 : 8000)) { sendMe(); if (L.fin) L.sentAt += Math.random() * 1500; }
+    liveUi();
+  }
+  function liveUi() {
+    if (!L.on || liveRound()) return;
+    var s = L.st, ph = livePhase(), ok = fresh(), me = myRow(), n = s ? s.ps.length : 0, now = Date.now(), i;
+    var head, text = '', names = '', count = 0, solo = false, top = [];
+    var result = !!L.fin && state === 'over';
+    if (result) {
+      if (!ok) text = 'Waiting for the host.';
+      else if (!acked()) text = 'Sending your score to the host.';
+      else {
+        text = s.ph === 'done' ? 'You came ' + ordinal(me + 1) + ' of ' + n + '. Stay here for the next round.' : 'Score sent. The results are coming in.';
+        for (i = 0; i < Math.min(3, n); i++) top.push([i + 1, s.ps[i][1], s.ps[i][2], i === me]);
+        if (me >= 3) top.push([me + 1, s.ps[me][1], s.ps[me][2], true]);
+      }
+    } else if (ok && ph === 'count') { head = 'Get ready'; count = Math.max(1, Math.ceil((s.t0 - hostNow()) / 1000)); }
+    else if (!ok) {
+      solo = now - Math.max(L.since, L.stAt) > 8000;
+      if (L.net && L.net.status === 'live') { head = 'Almost there'; text = 'Waiting for the host to open the host board.'; }
+      else { head = 'Joining'; text = solo ? 'This is taking a while. Check your internet, or play on your own.' : 'Connecting to your class.'; }
+    }
+    else if (ph === 'lobby' && me < 0) { head = 'Joining'; text = 'Joining the lobby.'; }
+    else if (ph === 'lobby') {
+      head = 'You’re in'; text = (n === 1 ? '1 player' : n + ' players') + ' in the lobby. The round starts when the host presses start.';
+      names = s.ps.map(function (p) { return p[1]; }).join(' · ');
+    }
+    else if (ph === 'play') { head = 'Round in progress'; text = 'You will join the next round.'; }
+    else { head = 'You’re in'; text = 'The next round starts when the host is ready.'; }
+
+    var key = [result, head, text, names, count, solo, JSON.stringify(top)].join('|');
+    if (key === L.key) return; L.key = key;
+    if (result) {
+      $('c-live').textContent = text; $('c-top').hidden = !top.length; $('c-top').textContent = '';
+      top.forEach(function (r) {
+        var li = document.createElement('li'), a = document.createElement('span'), b = document.createElement('span');
+        if (r[3]) li.className = 'me'; a.textContent = r[0] + '. ' + r[1]; b.textContent = r[2].toLocaleString('en-US');
+        li.appendChild(a); li.appendChild(b); $('c-top').appendChild(li);
+      });
+      if (!$('o-class').classList.contains('on')) show('o-class');
+      return;
+    }
+    $('l-flag').textContent = 'Class ' + L.code + ' · ' + L.name;
+    $('l-head').textContent = head; $('l-text').textContent = text; $('l-text').hidden = !text;
+    $('l-names').textContent = names; $('l-names').hidden = !names;
+    $('l-count').hidden = !count; $('l-count').textContent = count || '';
+    $('b-solo').hidden = !solo;
+    if (count && count !== L.beeped) beep(520, 0.12, 'square', 0.08);
+    L.beeped = count;
+    if (!$('o-lobby').classList.contains('on')) { state = 'lobby'; if (!S.ai) newGame(mode, true); show('o-lobby'); }
+  }
+
+  // ---------- host board: the room code, the QR code and scores typed in by hand, kept on this device ----------
   var H = null;
-  var HOME = 'https://claude.ai/artifact/8Cbvqo9VM35ADQD3cU6v4V';
+  var HOME = 'https://iqflint.github.io/coil/';
   // On its own website the page knows its address, so the QR code points there with no setup.
-  // Inside Claude it sits in a frame and cannot see its public link, so it falls back to the one above.
+  // Inside a frame it cannot see its own address, so it falls back to the one above.
   (function () {
     var framed = true;
     try { framed = window.top !== window.self; } catch (e) {}
@@ -780,16 +1099,18 @@ button.x { padding: 6px 10px; font-size: 11px; }
     saveH(); renderHost();
     $('h-name').value = ''; $('h-score').value = ''; $('h-check').value = ''; $('h-name').focus();
   });
-  function twoStep(id, label, ask, action) {
+  function twoStep(id, label, ask, need, action) {
     var b = $(id), t = 0;
     b.addEventListener('click', function () {
-      if (!H.rows.length || b.dataset.armed) { clearTimeout(t); delete b.dataset.armed; b.textContent = label; action(); saveH(); renderHost(); return; }
+      if (!need() || b.dataset.armed) { clearTimeout(t); delete b.dataset.armed; b.textContent = label; action(); saveH(); renderHost(); return; }
       b.dataset.armed = '1'; b.textContent = ask;
       t = setTimeout(function () { delete b.dataset.armed; b.textContent = label; }, 4000);
     });
   }
-  twoStep('h-clear', 'Clear results', 'Tap again to clear', function () { H.rows = []; });
-  twoStep('h-new', 'Change code', 'Tap again: clears results', function () { H.code = newCode(); H.rows = []; });
+  twoStep('h-clear', 'Clear', 'Tap again to clear', function () { return H.rows.length > 0; }, function () { H.rows = []; });
+  twoStep('h-new', 'Change code', 'Tap again: empties the room', function () { return H.rows.length > 0 || Object.keys(H.live.P).length > 0; }, function () {
+    var was = !!HL.net; closeHost(); H.code = newCode(); H.rows = []; H.live = freshLive(); if (was) openHost();
+  });
   $('h-link').addEventListener('input', function () { H.link = $('h-link').value || HOME; saveH(); drawQR(); });
   $('h-copy').addEventListener('click', function () {
     var b = $('h-copy'), rows = H.rows.slice().sort(function (x, y) { return y.score - x.score; });
@@ -797,10 +1118,140 @@ button.x { padding: 6px 10px; font-size: 11px; }
     var done = function (msg) { b.textContent = msg; setTimeout(function () { b.textContent = 'Copy results'; }, 1800); };
     try { navigator.clipboard.writeText(text).then(function () { done('Copied'); }, function () { done('Copy was blocked'); }); } catch (err) { done('Copy was blocked'); }
   });
+  // ----- the host's side of a live class -----
+  var HL = { net: null, timer: 0, active: false, yield: '', liveAt: 0, downAt: 0, other: 0, lastSend: 0, bump: false, dirty: false, saved: 0, key: '', armed: '', armT: 0, beeped: 0 };
+  function freshLive() { return { hid: randomId(), hs: 0, r: 0, t0: 0, dur: ROUND, on: 'lobby', P: {}, K: [] }; }
+  if (!H.live || !H.live.hid || !H.live.P) H.live = freshLive();
+  if (H.live.on !== 'lobby' && Date.now() > H.live.t0 + H.live.dur * 1000 + 30 * 60000) { H.live.on = 'lobby'; H.live.P = {}; }   // a round left over from another day
+  function hostPhase() {
+    var v = H.live, n = Date.now();
+    return v.on === 'lobby' ? 'lobby' : n < v.t0 ? 'count' : n < v.t0 + v.dur * 1000 + GRACE ? 'play' : 'done';
+  }
+  function roster() {
+    var v = H.live, lobby = v.on === 'lobby';
+    var list = Object.keys(v.P).map(function (id) { var p = v.P[id]; return { id: id, n: p.n, s: lobby ? 0 : p.s || 0, f: lobby ? 0 : p.f || 0, j: p.j || 0 }; });
+    list.sort(function (a, b) { return b.s - a.s || a.j - b.j; });
+    return list;
+  }
+  function sendState() {
+    var v = H.live; HL.lastSend = Date.now(); HL.bump = false;
+    HL.net.send(roomDown(H.code), 'st', {
+      h: v.hid, hs: v.hs, now: Date.now(), ph: hostPhase(), r: v.r, t0: v.t0, dur: v.dur,
+      ps: roster().slice(0, MAXP).map(function (p) { return [p.id, p.n, p.s, p.f]; }), k: v.K.slice(-30)
+    });
+  }
+  function onHostMsg(topic, ev, p) {
+    var v = H.live, now = Date.now();
+    if (ev === 'hq') { if (p && p.h !== v.hid && HL.active) HL.bump = true; return; }   // a new host board asks who is hosting: answer at once
+    if (ev === 'st') {           // another host board is talking in this room
+      if (!p || !p.h || p.h === v.hid) return;
+      HL.other = now;
+      if (!HL.active) { if (!HL.yield) HL.yield = 'other'; }
+      else if ((p.hs || 0) > v.hs) { HL.active = false; HL.yield = 'taken'; }
+      return;
+    }
+    if (ev !== 'me' || !p || !/^[A-Z0-9]{8}$/.test(p.id) || v.K.indexOf(p.id) >= 0) return;
+    if (p.bye) { if (v.on === 'lobby' && v.P[p.id]) { delete v.P[p.id]; HL.dirty = true; } return; }
+    var name = cleanName(p.n == null ? '' : p.n); if (!name) return;
+    var pl = v.P[p.id];
+    if (!pl) { if (Object.keys(v.P).length >= MAXP) return; pl = v.P[p.id] = { n: name, s: 0, f: 0, r: 0, j: now }; HL.bump = true; }
+    pl.n = name; pl.seen = now;
+    if (v.on !== 'lobby' && p.r === v.r && now >= v.t0 - 500) {
+      if (pl.r !== v.r) { pl.r = v.r; pl.s = 0; pl.f = 0; }
+      pl.s = Math.max(pl.s, Math.min(999999, Math.max(0, Math.floor(Number(p.s) || 0))));
+      if (p.f && !pl.f) { pl.f = 1; HL.bump = true; }
+    }
+    HL.dirty = true;
+  }
+  function startHostRound() {
+    var v = H.live; audio();
+    v.r++; v.on = 'round'; v.t0 = Date.now() + COUNT * 1000; v.dur = ROUND;
+    Object.keys(v.P).forEach(function (id) { v.P[id].s = 0; v.P[id].f = 0; v.P[id].r = v.r; });
+    saveH(); if (HL.active) sendState(); hostTick();
+  }
+  function hostTick() {
+    if (!HL.net) return;
+    var v = H.live, now = Date.now(), ph = hostPhase(), live = HL.net.status === 'live';
+    if (HL.yield && now - HL.other > 12000) { HL.yield = ''; HL.liveAt = now; }           // the other host board went away
+    if (!HL.active && !HL.yield && live && now - HL.liveAt > 2500) { HL.active = true; if (!v.hs) v.hs = now; HL.bump = true; saveH(); }
+    if (HL.active && (now - HL.lastSend >= (ph === 'count' ? 1000 : ph === 'play' ? 4000 : 5000) || (HL.bump && now - HL.lastSend >= 1500))) sendState();
+    if (ph === 'lobby' && live && now - HL.liveAt > 20000) Object.keys(v.P).forEach(function (id) { if (now - (v.P[id].seen || 0) > 20000) { delete v.P[id]; HL.dirty = true; } });
+    if (HL.dirty && now - HL.saved > 2000) { HL.dirty = false; HL.saved = now; saveH(); }
+    renderLive();
+  }
+  function fmtClock(sec) { sec = Math.max(0, Math.ceil(sec)); return Math.floor(sec / 60) + ':' + (sec % 60 < 10 ? '0' : '') + sec % 60; }
+  function renderLive() {
+    var v = H.live, now = Date.now(), ph = hostPhase(), list = roster(), live = HL.net && HL.net.status === 'live';
+    var net = live ? 'ok' : now - HL.downAt > 10000 ? 'bad' : 'wait';
+    var count = ph === 'count' ? Math.max(1, Math.ceil((v.t0 - now) / 1000)) : 0;
+    var clock = ph === 'play' ? fmtClock((v.t0 + v.dur * 1000 - now) / 1000) : '';
+    var key = [ph, net, HL.active, HL.yield, count, clock, v.r, HL.armed, JSON.stringify(list)].join('|');
+    if (key === HL.key) return; HL.key = key;
+
+    $('h-net').className = 'pill ' + net; $('h-net').textContent = net === 'ok' ? 'Live' : net === 'bad' ? 'Offline' : 'Connecting';
+    var msg = HL.yield === 'other' ? 'This class code is already being hosted on another device.'
+      : HL.yield === 'taken' ? 'Another device took over hosting this class.'
+      : net === 'bad' ? 'Can’t reach the live server. Check this device’s internet connection. Players can still tap “Play on my own”, and you can add their scores by hand below.' : '';
+    $('h-msg').textContent = msg; $('h-msg').hidden = !msg;
+    $('h-phase').textContent = ph === 'lobby' ? 'Lobby' : ph === 'count' ? 'Round ' + v.r + ' starts in' : ph === 'play' ? 'Round ' + v.r : 'Round ' + v.r + ' results';
+
+    $('h-lobby').hidden = ph !== 'lobby'; $('h-n').textContent = list.length; $('h-nlabel').textContent = (list.length === 1 ? 'player' : 'players') + ' in the lobby';
+    var names = $('h-names'); names.hidden = ph !== 'lobby' && ph !== 'count'; names.textContent = '';
+    if (!names.hidden) list.slice().sort(function (a, b) { return a.j - b.j; }).forEach(function (p) {
+      var li = document.createElement('li'), b = document.createElement('button'); b.type = 'button';
+      b.textContent = HL.armed === p.id ? 'Remove ' + p.n + '?' : p.n; if (HL.armed === p.id) b.dataset.armed = '1';
+      b.addEventListener('click', function () {
+        clearTimeout(HL.armT);
+        if (HL.armed === p.id) { HL.armed = ''; delete v.P[p.id]; v.K.push(p.id); HL.bump = true; saveH(); }
+        else { HL.armed = p.id; HL.armT = setTimeout(function () { HL.armed = ''; renderLive(); }, 3500); }
+        renderLive();
+      });
+      li.appendChild(b); names.appendChild(li);
+    });
+    $('h-count').hidden = !count; $('h-count').textContent = count || '';
+    $('h-clock').hidden = !clock; $('h-clock').textContent = clock;
+    if (count && count !== HL.beeped) beep(520, 0.12, 'square', 0.08);
+    if (!count && HL.beeped && ph === 'play') beep(880, 0.3, 'triangle', 0.1);
+    HL.beeped = count;
+
+    var body = $('h-lrows'), table = ph === 'play' || ph === 'done'; $('h-ltable').hidden = !table; body.textContent = '';
+    if (table) list.forEach(function (p, i) {
+      var tr = document.createElement('tr'); tr.className = (i < 3 && p.s > 0 ? 'top3 ' : '') + (p.f ? 'fin' : '');
+      tr.appendChild(td('rank', String(i + 1))); tr.appendChild(td('', p.n)); tr.appendChild(td('num score', p.s.toLocaleString('en-US')));
+      tr.appendChild(td('num state', p.f ? 'Finished' : ph === 'play' ? 'Playing' : 'No score'));
+      body.appendChild(tr);
+    });
+
+    var start = $('h-start'); start.hidden = (ph !== 'lobby' && ph !== 'done') || !!HL.yield;
+    start.textContent = ph === 'done' ? 'Next round' : 'Start round'; start.disabled = !HL.active || !list.length;
+    $('h-end').hidden = ph !== 'play' || !!HL.yield; $('h-back').hidden = ph !== 'done' || !!HL.yield; $('h-lcopy').hidden = ph !== 'done';
+    $('h-take').hidden = !HL.yield;
+  }
+  function openHost() {
+    if (HL.net) return;
+    HL.active = false; HL.yield = ''; HL.liveAt = 0; HL.other = 0; HL.downAt = Date.now(); HL.key = ''; HL.lastSend = 0;
+    HL.net = Net([roomDown(H.code), roomUp(H.code)], onHostMsg, function (s) {
+      if (s !== 'live') { HL.downAt = Date.now(); return; }
+      HL.liveAt = Date.now();
+      if (!HL.active) HL.net.send(roomDown(H.code), 'hq', { h: H.live.hid });        // is anyone already hosting this room?
+    });
+    HL.timer = setInterval(hostTick, 250); hostTick();
+  }
+  function closeHost() { if (!HL.net) return; clearInterval(HL.timer); HL.net.close(); HL.net = null; saveH(); }
+  $('h-start').addEventListener('click', startHostRound);
+  $('h-end').addEventListener('click', function () { var v = H.live; v.t0 = Date.now() - v.dur * 1000; saveH(); if (HL.active) sendState(); hostTick(); });
+  $('h-back').addEventListener('click', function () { H.live.on = 'lobby'; saveH(); if (HL.active) sendState(); hostTick(); });
+  $('h-take').addEventListener('click', function () { HL.yield = ''; HL.active = true; H.live.hs = Date.now(); saveH(); sendState(); hostTick(); });
+  $('h-lcopy').addEventListener('click', function () {
+    var b = $('h-lcopy'), text = 'Coil class ' + H.code + ', round ' + H.live.r + '\n' + roster().map(function (p, i) { return (i + 1) + '. ' + p.n + ': ' + p.s; }).join('\n');
+    var done = function (m) { b.textContent = m; setTimeout(function () { b.textContent = 'Copy results'; }, 1800); };
+    try { navigator.clipboard.writeText(text).then(function () { done('Copied'); }, function () { done('Copy was blocked'); }); } catch (err) { done('Copy was blocked'); }
+  });
+
   function route() {
     var host = location.hash === '#host';
     $('app').hidden = host; $('host').hidden = !host;
-    if (host) { saveH(); renderHost(); if (state === 'play') pause(true); } else fit();
+    if (host) { if (L.on) { leaveLive(); toTitle(); } saveH(); renderHost(); openHost(); if (state === 'play') pause(true); } else { closeHost(); fit(); }
     var m = /^#class-([A-Za-z0-9]{4})$/.exec(location.hash);
     if (m) { store.set('coil-code', m[1].toUpperCase()); if (state === 'title') openJoin(); }
   }
@@ -814,6 +1265,10 @@ button.x { padding: 6px 10px; font-size: 11px; }
     if (saved && saved.S && saved.S.snake && !saved.S.dead) { S = saved.S; mode = S.mode; setMode(mode); S.ai = false; state = 'paused'; show('o-pause'); }
     else toTitle();
     route();
+    try {                          // a reload in the middle of a class goes straight back into the lobby
+      var back = JSON.parse(sessionStorage.getItem('coil-live') || 'null');
+      if (back && back.n && back.c && Date.now() - back.t < 20 * 60000 && location.hash !== '#host' && window.fetch) joinLive(cleanName(back.n), cleanCode(back.c));
+    } catch (e) {}
     requestAnimationFrame(function (t) { last = t; frame(t); });
   }
   var hot = window.claude && window.claude.hot;

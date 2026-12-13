@@ -4,18 +4,28 @@ A snake game for one player or a whole class. Play it at https://iqflint.github.
 
 ## Run a class
 
-1. Open the host board: https://iqflint.github.io/coil/#host
+1. Open the host board on the projector: https://iqflint.github.io/coil/#host
 2. Students scan the QR code shown there (also saved as `coil-class-qr.png`) and type a name. The class code is already filled in.
-3. Everyone plays the same two-minute round. At the end each student sees a score and a three-character check code.
-4. Type the scores into the host board. Scores whose check code matches rank first.
+3. Their names appear in the lobby. Press **Start round**. A five-second countdown starts every phone at the same moment.
+4. Everyone plays the same two minutes. Scores arrive on the host board on their own, and the final ranking shows when time is up.
+5. Press **Next round** to go again, or **Back to lobby**.
+
+Keep the host board tab open and in front while a class is playing. Tap a name in the lobby twice to remove it. A room holds up to 60 players.
+
+## How the live part works
+
+- The page is a static site. The lobby, the shared start and the scores travel through a Supabase Realtime room named after the class code. Nothing is stored on a server.
+- The host board sends the room's state to everyone. Each player sends a name and score to the host only.
+- Players listen over a WebSocket. On networks that block WebSockets the page switches to long-polling over plain HTTPS.
+- If the live server cannot be reached, players can tap **Play on my own**. They get a score and a three-character check code, and the host can type those in under "No internet in the room?".
 
 ## Files
 
 | File | What it does |
 | --- | --- |
-| `index.html` | The game and the host board |
+| `index.html` | The game, the lobby and the host board |
 | `qrcode.js` | Draws the QR code (qrcode-generator 1.4.4, MIT licence) |
 | `manifest.json`, `icon-*.png`, `apple-touch-icon.png` | Let phones add the game to the home screen |
 | `coil-class-qr.png` | A printable QR card for the class round |
 
-There is nothing to build. The page works from any web host.
+There is nothing to build.
